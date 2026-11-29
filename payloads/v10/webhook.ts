@@ -17,54 +17,8 @@ import type {
 	APIMessage,
 	APIMessageActivity,
 	APIApplication,
+	APILobbyMessage,
 } from './index';
-
-/**
- * @see {@link https://discord.com/developers/docs/events/webhook-events#lobby-message-object}
- */
-export interface APILobbyMessage {
-	/**
-	 * ID of the message
-	 */
-	id: Snowflake;
-	/**
-	 * Type of message
-	 *
-	 * @see {@link https://discord.com/developers/docs/resources/message#message-object-message-types}
-	 */
-	type: MessageType;
-	/**
-	 * Contents of the message
-	 */
-	content: string;
-	/**
-	 * ID of the lobby where the message was sent
-	 */
-	lobby_id: Snowflake;
-	/**
-	 * ID of the channel the message was sent in
-	 */
-	channel_id: Snowflake;
-	/**
-	 * 	Author of the message
-	 */
-	author: APIUser;
-	/**
-	 * Additional metadata for the message (key-value pairs)
-	 */
-	metadata?: Record<string, string>;
-	/**
-	 * Message flags combined as a bitfield
-	 *
-	 * @see {@link https://discord.com/developers/docs/resources/message#message-object-message-flags}
-	 * @see {@link https://en.wikipedia.org/wiki/Bit_field}
-	 */
-	flags: MessageFlags;
-	/**
-	 * ID of the application (only present during active Social SDK sessions)
-	 */
-	application_id?: Snowflake;
-}
 
 /**
  * @see {@link https://docs.discord.com/developers/events/webhook-events#sdk-dm-message-object}
