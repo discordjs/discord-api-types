@@ -22,6 +22,39 @@
 			"automerge": true,
 			"groupSlug": "formatting-linting-dependencies",
 			"matchPackageNames": ["/eslint/", "/prettier/", "/pretty-quick/"]
+		},
+		{
+			"description": "Renovate has no release timestamps for lock file maintenance, so the stability check never passes. pnpm enforces the age itself (pnpm-workspace.yaml).",
+			"matchUpdateTypes": ["lockFileMaintenance"],
+			"minimumReleaseAge": null
+		},
+		{
+			"description": "conventional-changelog and its angular preset break `pnpm changelog` when only one of them gets a major. CI does not run the release tooling, so never automerge.",
+			"groupName": "conventional-changelog",
+			"groupSlug": "conventional-changelog",
+			"automerge": false,
+			"matchPackageNames": ["/^conventional-changelog/", "conventional-recommended-bump"]
+		},
+		{
+			"description": "A new TypeScript minor/major has to fit the peer range of typescript-eslint (and the plugins in eslint-config-neon) before it can land.",
+			"groupName": "typescript",
+			"groupSlug": "typescript",
+			"automerge": false,
+			"matchPackageNames": ["typescript"],
+			"matchUpdateTypes": ["minor", "major"]
+		},
+		{
+			"description": "Keep the Node.js types on the same major as the runtime pinned in volta/devEngines.",
+			"groupName": "node",
+			"groupSlug": "node",
+			"matchPackageNames": ["node", "@types/node"],
+			"matchUpdateTypes": ["major"]
+		},
+		{
+			"description": "Library and its types.",
+			"groupName": "lodash.merge",
+			"groupSlug": "lodash-merge",
+			"matchPackageNames": ["lodash.merge", "@types/lodash.merge"]
 		}
 	],
 	"schedule": ["before 1pm on friday"]
