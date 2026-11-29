@@ -1,3 +1,4 @@
+import type { Snowflake } from '../../../globals';
 import type {
 	APIBaseInteraction,
 	APIDMInteractionWrapper,
@@ -21,30 +22,44 @@ export interface APIModalSubmitStringSelectComponent extends APIBaseModalSubmitC
 }
 
 export interface APIModalSubmitUserSelectComponent extends APIBaseModalSubmitComponent<ComponentType.UserSelect> {
-	values: string[];
+	values: Snowflake[];
 }
 
 export interface APIModalSubmitRoleSelectComponent extends APIBaseModalSubmitComponent<ComponentType.RoleSelect> {
-	values: string[];
+	values: Snowflake[];
 }
 
-export interface APIModalSubmitMentionableSelectComponent
-	extends APIBaseModalSubmitComponent<ComponentType.MentionableSelect> {
-	values: string[];
+export interface APIModalSubmitMentionableSelectComponent extends APIBaseModalSubmitComponent<ComponentType.MentionableSelect> {
+	values: Snowflake[];
 }
 
 export interface APIModalSubmitChannelSelectComponent extends APIBaseModalSubmitComponent<ComponentType.ChannelSelect> {
-	values: string[];
+	values: Snowflake[];
 }
 
 export interface APIModalSubmitFileUploadComponent extends APIBaseModalSubmitComponent<ComponentType.FileUpload> {
+	values: Snowflake[];
+}
+
+export interface APIModalSubmitRadioGroupComponent extends APIBaseModalSubmitComponent<ComponentType.RadioGroup> {
+	value: string | null;
+}
+
+export interface APIModalSubmitCheckboxGroupComponent extends APIBaseModalSubmitComponent<ComponentType.CheckboxGroup> {
 	values: string[];
+}
+
+export interface APIModalSubmitCheckboxComponent extends APIBaseModalSubmitComponent<ComponentType.Checkbox> {
+	value: boolean;
 }
 
 export type ModalSubmitComponent =
 	| APIModalSubmitChannelSelectComponent
+	| APIModalSubmitCheckboxComponent
+	| APIModalSubmitCheckboxGroupComponent
 	| APIModalSubmitFileUploadComponent
 	| APIModalSubmitMentionableSelectComponent
+	| APIModalSubmitRadioGroupComponent
 	| APIModalSubmitRoleSelectComponent
 	| APIModalSubmitStringSelectComponent
 	| APIModalSubmitTextInputComponent
@@ -61,9 +76,7 @@ export interface ModalSubmitLabelComponent extends APIBaseComponent<ComponentTyp
 }
 
 export type APIModalSubmissionComponent =
-	| ModalSubmitActionRowComponent
-	| ModalSubmitLabelComponent
-	| ModalSubmitTextDisplayComponent;
+	ModalSubmitActionRowComponent | ModalSubmitLabelComponent | ModalSubmitTextDisplayComponent;
 
 /**
  * @see {@link https://discord.com/developers/docs/interactions/receiving-and-responding#interaction-object-modal-submit-data-structure}

@@ -1,5 +1,6 @@
 export * from '../common';
 export * from './application';
+export * from './applicationIdentityProfile';
 export * from './auditLog';
 export * from './autoModeration';
 export * from './channel';
@@ -9,6 +10,7 @@ export * from './guild';
 export * from './guildScheduledEvent';
 export * from './interactions';
 export * from './invite';
+export * from './lobby';
 export * from './message';
 export * from './monetization';
 export * from './oauth2';

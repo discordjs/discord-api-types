@@ -6,6 +6,7 @@ import type { APIApplication } from './application';
 import type { APIInviteChannel } from './channel';
 import type { APIGuild } from './guild';
 import type { APIGuildScheduledEvent } from './guildScheduledEvent';
+import type { APIRole } from './permissions';
 import type { APIUser } from './user';
 
 export type APIInviteGuild = Pick<
@@ -21,6 +22,10 @@ export type APIInviteGuild = Pick<
 	| 'splash'
 	| 'vanity_url_code'
 	| 'verification_level'
+>;
+
+export type APIInviteRole = Required<
+	Pick<APIRole, 'color' | 'colors' | 'icon' | 'id' | 'name' | 'position' | 'unicode_emoji'>
 >;
 
 /**
@@ -64,7 +69,7 @@ export interface APIInvite {
 	/**
 	 * The embedded application to open for this voice channel embedded application invite
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/application#application-object}
+	 * @see {@link https://docs.discord.com/developers/resources/application#application-object}
 	 */
 	target_application?: Partial<APIApplication>;
 	/**
@@ -85,7 +90,7 @@ export interface APIInvite {
 	 * @deprecated This has been removed from the documentation.
 	 * {@link https://github.com/discord/discord-api-docs/pull/7779 | discord-api-docs#7779}
 	 */
-	stage_instance?: never;
+	stage_instance?: undefined;
 	/**
 	 * The guild scheduled event data, returned from the `GET /invites/<code>` endpoint when `guild_scheduled_event_id` is a valid guild scheduled event id
 	 */
@@ -98,12 +103,17 @@ export interface APIInvite {
 	 * The flags of the invite
 	 */
 	flags?: InviteFlags;
+	/**
+	 * The roles assigned to the user upon accepting the invite
+	 */
+	roles?: APIInviteRole[];
 }
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/invite#invite-object-guild-invite-flags}
  */
 export enum InviteFlags {
+	None = 0,
 	IsGuestInvite = 1 << 0,
 }
 

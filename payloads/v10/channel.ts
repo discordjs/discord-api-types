@@ -75,10 +75,12 @@ export type TextChannelType =
 
 export type GuildChannelType = Exclude<ChannelType, ChannelType.DM | ChannelType.GroupDM>;
 
+export type ApplicationCommandOptionAllowedChannelType = Exclude<ChannelType, ChannelType.GuildDirectory>;
+
 export interface APISlowmodeChannel<T extends ChannelType> extends APIChannelBase<T> {
 	/**
 	 * Amount of seconds a user has to wait before sending another message (0-21600);
-	 * bots, as well as users with the permission `MANAGE_MESSAGES` or `MANAGE_CHANNELS`, are unaffected
+	 * bots, as well as users with the permission `BYPASS_SLOWMODE`, are unaffected
 	 *
 	 * `rate_limit_per_user` also applies to thread creation. Users can send one message and create one thread during each `rate_limit_per_user` interval.
 	 *
@@ -138,10 +140,7 @@ export interface APIGuildChannel<T extends GuildChannelType = GuildChannelType> 
 export type GuildTextChannelType = Exclude<TextChannelType, ChannelType.DM | ChannelType.GroupDM>;
 
 export interface APIGuildTextChannel<T extends ChannelType.GuildForum | ChannelType.GuildMedia | GuildTextChannelType>
-	extends APITextBasedChannel<T>,
-		APIGuildChannel<T>,
-		APISortableChannel,
-		APIPinChannel<T> {
+	extends APITextBasedChannel<T>, APIGuildChannel<T>, APISortableChannel, APIPinChannel<T> {
 	/**
 	 * Default duration for newly created threads, in minutes, to automatically archive the thread after recent activity
 	 */
@@ -164,12 +163,9 @@ export interface APIGuildCategoryChannel extends APIGuildChannel<ChannelType.Gui
 }
 
 export interface APIVoiceChannelBase<T extends GuildChannelType>
-	extends APIGuildChannel<T>,
-		APISortableChannel,
-		APITextBasedChannel<T>,
-		APISlowmodeChannel<T> {
+	extends APIGuildChannel<T>, APISortableChannel, APITextBasedChannel<T>, APISlowmodeChannel<T> {
 	/**
-	 * The bitrate (in bits) of the voice or stage channel
+	 * The bitrate (in bits per second) of the voice or stage channel
 	 */
 	bitrate?: number;
 	/**
@@ -216,9 +212,9 @@ export interface APIGroupDMChannel extends APIDMChannelBase<ChannelType.GroupDM>
 	 */
 	name: string | null;
 	/**
-	 * Application id of the group DM creator if it is bot-created
+	 * Application id associated with the channel. For group DMs, this is the application that created the group
 	 */
-	application_id?: Snowflake;
+	application_id?: Snowflake | null;
 	/**
 	 * Icon hash
 	 */
@@ -240,9 +236,7 @@ export interface APIGroupDMChannel extends APIDMChannelBase<ChannelType.GroupDM>
 export type ThreadChannelType = ChannelType.AnnouncementThread | ChannelType.PrivateThread | ChannelType.PublicThread;
 
 export interface APIThreadChannel<Type extends ThreadChannelType = ThreadChannelType>
-	extends APITextBasedChannel<Type>,
-		APIGuildChannel<Type>,
-		APIPinChannel<Type> {
+	extends APITextBasedChannel<Type>, APIGuildChannel<Type>, APIPinChannel<Type> {
 	/**
 	 * The client users member for the thread, only included in select endpoints
 	 */
@@ -286,7 +280,7 @@ export type APIPrivateThreadChannel = APIThreadChannel<ChannelType.PrivateThread
 export type APIAnnouncementThreadChannel = APIThreadChannel<ChannelType.AnnouncementThread>;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#forum-tag-object-forum-tag-structure}
+ * @see {@link https://docs.discord.com/developers/resources/channel#forum-tag-object}
  */
 export interface APIGuildForumTag {
 	/**
@@ -358,8 +352,7 @@ export enum ForumLayoutType {
 }
 
 export interface APIThreadOnlyChannel<T extends ChannelType.GuildForum | ChannelType.GuildMedia>
-	extends APIGuildChannel<T>,
-		APISortableChannel {
+	extends APIGuildChannel<T>, APISortableChannel {
 	/**
 	 * The channel topic (0-4096 characters)
 	 */
@@ -370,7 +363,7 @@ export interface APIThreadOnlyChannel<T extends ChannelType.GuildForum | Channel
 	last_message_id?: Snowflake | null;
 	/**
 	 * Amount of seconds a user has to wait before creating another thread (0-21600);
-	 * bots, as well as users with the permission `MANAGE_MESSAGES` or `MANAGE_CHANNELS`, are unaffected
+	 * bots, as well as users with the permission `BYPASS_SLOWMODE`, are unaffected
 	 *
 	 * The absence of this field in API calls and Gateway events should indicate that slowmode has been reset to the default value.
 	 */
@@ -492,7 +485,7 @@ export enum ChannelType {
 	 */
 	GuildForum,
 	/**
-	 * A channel like forum channels but contains media for server subscriptions
+	 * A channel that can only contain threads, similar to `GuildForum` channels
 	 *
 	 * @see {@link https://creator-support.discord.com/hc/articles/14346342766743}
 	 */
@@ -660,6 +653,7 @@ export interface APIThreadMember {
 }
 
 export enum ThreadMemberFlags {
+	None = 0,
 	/**
 	 * @unstable This thread member flag is currently not documented by Discord but has a known value which we will try to keep up to date.
 	 */
@@ -693,12 +687,13 @@ export interface APIThreadList {
  * @see {@link https://discord.com/developers/docs/resources/channel#channel-object-channel-flags}
  */
 export enum ChannelFlags {
+	None = 0,
 	/**
 	 * @unstable This channel flag is currently not documented by Discord but has a known value which we will try to keep up to date.
 	 */
 	GuildFeedRemoved = 1 << 0,
 	/**
-	 * This thread is pinned to the top of its parent forum channel
+	 * This thread is pinned to the top of its parent `GuildForum` or `GuildMedia` channel
 	 */
 	Pinned = 1 << 1,
 	/**
@@ -706,7 +701,7 @@ export enum ChannelFlags {
 	 */
 	ActiveChannelsRemoved = 1 << 2,
 	/**
-	 * Whether a tag is required to be specified when creating a thread in a forum channel.
+	 * Whether a tag is required to be specified when creating a thread in a `GuildForum` or a `GuildMedia` channel.
 	 * Tags are specified in the `applied_tags` field
 	 */
 	RequireTag = 1 << 4,
@@ -730,4 +725,14 @@ export enum ChannelFlags {
 	 * Whether media download options are hidden.
 	 */
 	HideMediaDownloadOptions = 1 << 15,
+	/**
+	 * This channel's metadata has been obfuscated because the current user cannot view it. Only ever set on channels
+	 * received over the {@link https://docs.discord.com/developers/events/gateway | Gateway}; the HTTP API never sets this flag. See
+	 * {@link https://docs.discord.com/developers/resources/channel#channel-object-obfuscated-channels | Obfuscated Channels}.
+	 */
+	ChannelObfuscated = 1 << 17,
+	/**
+	 * This channel is a Spoiler Channel i.e. users must opt in to view its contents.
+	 */
+	IsSpoilerChannel = 1 << 21,
 }

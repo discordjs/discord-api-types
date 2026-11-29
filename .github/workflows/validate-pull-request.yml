@@ -10,16 +10,12 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout Project
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
-      - name: Use Node.js
-        uses: actions/setup-node@v6
+      - name: Install pnpm, Node.js and dependencies
+        uses: pnpm/setup@v3.2.0 # Pinned due to https://github.com/pnpm/setup/issues/47.
         with:
-          cache: 'yarn'
-          node-version-file: package.json
-
-      - name: Install Dependencies
-        run: yarn
+          cache: true
 
       - name: Run Check Script
         run: node ./scripts/actions/report-deno-not-ran.mjs
@@ -33,7 +29,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          PATTERNS="gateway/v6.ts|gateway/v8.ts|payloads/v6/|payloads/v8/|rest/v6/|rest/v8/|rpc/v8.ts|utils/v8.ts|voice/v8.ts|^v6.ts$|^v8.ts$"
+          PATTERNS="gateway/v6.ts|gateway/v8.ts|payloads/v6/|payloads/v8/|rest/v6/|rest/v8/|rpc/v8.ts|utils/v8.ts|voice/v4.ts|^v6.ts$|^v8.ts$"
 
           if gh pr view ${{ github.event.pull_request.number }} --repo ${{github.repository}} --json files --jq ".files[].path | select(test(\"$PATTERNS\"))" | grep -q .; then
             echo "::error::Unsupported API versions modified. Please make changes to current API versions only."

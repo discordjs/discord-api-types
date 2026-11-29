@@ -1,7 +1,7 @@
 import type { Permissions, Snowflake } from '../../../globals';
 import type { LocalizationMap } from '../../../v10';
 import type {
-	APIApplicationCommandOption,
+	APIApplicationCommandOptionResponse,
 	APIChatInputApplicationCommandDMInteraction,
 	APIChatInputApplicationCommandGuildInteraction,
 	APIChatInputApplicationCommandInteraction,
@@ -61,7 +61,7 @@ export interface APIApplicationCommand {
 	 */
 	name_localized?: string;
 	/**
-	 * 1-100 character description for `CHAT_INPUT` commands, empty string for `USER` and `MESSAGE` commands
+	 * 1-100 character description for `CHAT_INPUT` and `PRIMARY_ENTRY_POINT` commands, empty string for `USER` and `MESSAGE` commands
 	 */
 	description: string;
 	/**
@@ -75,7 +75,7 @@ export interface APIApplicationCommand {
 	/**
 	 * The parameters for the `CHAT_INPUT` command, max 25
 	 */
-	options?: APIApplicationCommandOption[];
+	options?: APIApplicationCommandOptionResponse[];
 	/**
 	 * Set of permissions represented as a bitset
 	 */
@@ -103,7 +103,7 @@ export interface APIApplicationCommand {
 	/**
 	 * Installation context(s) where the command is available, only for globally-scoped commands
 	 *
-	 * @defaultValue `[ApplicationIntegrationType.GuildInstall]`
+	 * @defaultValue Your app's configured installation contexts
 	 */
 	integration_types?: ApplicationIntegrationType[];
 	/**
@@ -218,9 +218,7 @@ export type APIApplicationCommandInteractionWrapper<Data extends APIApplicationC
  * @see {@link https://discord.com/developers/docs/interactions/receiving-and-responding#interaction-object}
  */
 export type APIApplicationCommandInteraction =
-	| APIChatInputApplicationCommandInteraction
-	| APIContextMenuInteraction
-	| APIPrimaryEntryPointCommandInteraction;
+	APIChatInputApplicationCommandInteraction | APIContextMenuInteraction | APIPrimaryEntryPointCommandInteraction;
 
 /**
  * @see {@link https://discord.com/developers/docs/interactions/receiving-and-responding#interaction-object}

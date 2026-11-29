@@ -56,7 +56,7 @@ export interface RESTPostAPIGuildScheduledEventJSONBody {
 	/**
 	 * The scheduled entity type of the guild event
 	 */
-	entity_type?: GuildScheduledEventEntityType | undefined;
+	entity_type: GuildScheduledEventEntityType;
 	/**
 	 * The entity metadata of the scheduled event
 	 */
@@ -95,12 +95,15 @@ export type RESTGetAPIGuildScheduledEventResult = APIGuildScheduledEvent;
  * @see {@link https://discord.com/developers/docs/resources/guild-scheduled-event#modify-guild-scheduled-event}
  */
 export interface RESTPatchAPIGuildScheduledEventJSONBody
-	extends _Nullable<
-			Pick<RESTPostAPIGuildScheduledEventJSONBody, 'description' | 'entity_metadata' | 'recurrence_rule'>
-		>,
+	extends
+		_Nullable<Pick<RESTPostAPIGuildScheduledEventJSONBody, 'description' | 'entity_metadata' | 'recurrence_rule'>>,
 		_StrictPartial<
-			Omit<RESTPostAPIGuildScheduledEventJSONBody, 'description' | 'entity_metadata' | 'recurrence_rule'>
+			Omit<
+				RESTPostAPIGuildScheduledEventJSONBody,
+				'channel_id' | 'description' | 'entity_metadata' | 'recurrence_rule'
+			>
 		> {
+	channel_id?: Snowflake | null | undefined;
 	/**
 	 * The status of the scheduled event
 	 */
@@ -115,7 +118,7 @@ export type RESTPatchAPIGuildScheduledEventResult = APIGuildScheduledEvent;
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild-scheduled-event#delete-guild-scheduled-event}
  */
-export type RESTDeleteAPIGuildScheduledEventResult = never;
+export type RESTDeleteAPIGuildScheduledEventResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild-scheduled-event#get-guild-scheduled-event-users}

@@ -31,6 +31,13 @@ export enum OAuth2Scopes {
 	 */
 	Identify = 'identify',
 	/**
+	 * Allows your app to read a user's Nitro subscription type as defined by `premium_type` on the
+	 * {@link https://docs.discord.com/developers/resources/user#user-object-user-structure | User object} - only available to approved partners
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/user#user-object-user-structure}
+	 */
+	IdentifyPremium = 'identify.premium',
+	/**
 	 * Allows {@link https://discord.com/developers/docs/resources/user#get-current-user-guilds | `/users/@me/guilds`}
 	 * to return basic information about all of a user's guilds
 	 *
@@ -110,15 +117,15 @@ export enum OAuth2Scopes {
 	 */
 	ApplicationsEntitlements = 'applications.entitlements',
 	/**
-	 * Allows your app to know a user's friends and implicit relationships - requires Discord approval
+	 * Allows your app to access a user's Discord Friends list, their pending requests, and blocked users. This scope is part of the Social SDK
 	 */
 	RelationshipsRead = 'relationships.read',
 	/**
-	 * Allows your app to fetch data from a user's "Now Playing/Recently Played" list - requires Discord approval
+	 * Allows your app to fetch data from a user's "Now Playing/Recently Played" list - not currently available for apps
 	 */
 	ActivitiesRead = 'activities.read',
 	/**
-	 * Allows your app to update a user's activity - requires Discord approval (NOT REQUIRED FOR GAMESDK ACTIVITY MANAGER)
+	 * Allows your app to update a user's activity - not currently available for apps (NOT REQUIRED FOR GAMESDK ACTIVITY MANAGER)
 	 *
 	 * @see {@link https://discord.com/developers/docs/game-sdk/activities}
 	 */
@@ -136,7 +143,7 @@ export enum OAuth2Scopes {
 	 */
 	ApplicationsCommandsUpdate = 'applications.commands.update',
 	/**
-	 * Allows your app to update permissions for its commands using a Bearer token - client credentials grant only
+	 * Allows your app to update permissions for its commands in a guild a user has permissions to
 	 *
 	 * @see {@link https://discord.com/developers/docs/interactions/application-commands}
 	 */

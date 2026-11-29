@@ -3,9 +3,14 @@
 import type { Snowflake } from '../../globals';
 import type { _NonNullableFields } from '../../utils/internals';
 import type { APIApplication } from './application';
-import type { APIChannel, ChannelType } from './channel';
+import type { APIChannel, APIThreadChannel, APIThreadMember, ChannelType } from './channel';
 import type { APIPartialEmoji } from './emoji';
-import type { APIInteractionDataResolved, APIMessageInteraction, APIMessageInteractionMetadata } from './interactions';
+import type {
+	APIInteractionDataResolved,
+	APIMessageInteraction,
+	APIMessageInteractionMetadata,
+	FileUploadType,
+} from './interactions';
 import type { APIRole } from './permissions';
 import type { APIPoll } from './poll';
 import type { APISticker, APIStickerItem } from './sticker';
@@ -78,7 +83,7 @@ export interface APIBaseMessageNoChannel {
 	 * Channels specifically mentioned in this message
 	 *
 	 * Not all channel mentions in a message will appear in `mention_channels`.
-	 * - Only textual channels that are visible to everyone in a lurkable guild will ever be included
+	 * - Only textual channels that are visible to everyone in a public guild will ever be included
 	 * - Only crossposted messages (via Channel Following) currently include `mention_channels` at all
 	 *
 	 * If no mentions in the message meet these requirements, this field will not be sent
@@ -87,7 +92,7 @@ export interface APIBaseMessageNoChannel {
 	 */
 	mention_channels?: APIChannelMention[];
 	/**
-	 * Any attached files
+	 * Any attached files that are not referenced in embeds or components
 	 *
 	 * @see {@link https://discord.com/developers/docs/resources/message#attachment-object-attachment-structure}
 	 *
@@ -146,7 +151,7 @@ export interface APIBaseMessageNoChannel {
 	/**
 	 * Sent with Rich Presence-related chat embeds
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/application#application-object}
+	 * @see {@link https://docs.discord.com/developers/resources/application#application-object}
 	 */
 	application?: Partial<APIApplication>;
 	/**
@@ -169,13 +174,13 @@ export interface APIBaseMessageNoChannel {
 	/**
 	 * The message associated with the `message_reference`
 	 *
-	 * This field is only returned for messages with a `type` of `19` (REPLY).
+	 * This field is only returned for messages with a `type` of `19` (REPLY), `21` (THREAD_STARTER_MESSAGE), or `23` (CONTEXT_MENU_COMMAND).
 	 *
-	 * If the message is a reply but the `referenced_message` field is not present,
+	 * If the message is one of these but the `referenced_message` field is not present,
 	 * the backend did not attempt to fetch the message that was being replied to,
 	 * so its state is unknown.
 	 *
-	 * If the field exists but is `null`, the referenced message was deleted
+	 * If the field exists but is `null`, the referenced message was deleted or, for a `THREAD_STARTER_MESSAGE`, is unavailable to the requester
 	 *
 	 * @see {@link https://discord.com/developers/docs/resources/message#message-object}
 	 */
@@ -229,7 +234,7 @@ export interface APIBaseMessageNoChannel {
 	 */
 	role_subscription_data?: APIMessageRoleSubscriptionData;
 	/**
-	 * Data for users, members, channels, and roles in the message's auto-populated select menus
+	 * Data for users, members, channels, and roles referenced in this message
 	 *
 	 * @see {@link https://discord.com/developers/docs/interactions/receiving-and-responding#interaction-object-resolved-data-structure}
 	 */
@@ -253,6 +258,10 @@ export interface APIBaseMessageNoChannel {
 	 * The call associated with the message
 	 */
 	call?: APIMessageCall;
+	/**
+	 * The custom client-side theme shared via the message
+	 */
+	shared_client_theme?: APIMessageSharedClientTheme;
 }
 
 /**
@@ -369,6 +378,7 @@ export enum MessageActivityType {
 	Spectate,
 	Listen,
 	JoinRequest = 5,
+	StreamRequest,
 }
 
 /**
@@ -389,6 +399,7 @@ export enum MessageReferenceType {
  * @see {@link https://discord.com/developers/docs/resources/message#message-object-message-flags}
  */
 export enum MessageFlags {
+	None = 0,
 	/**
 	 * This message has been published to subscribed channels (via Channel Following)
 	 */
@@ -461,6 +472,39 @@ export interface APIMessageCall {
 	 * ISO8601 timestamp when the call ended
 	 */
 	ended_timestamp?: string | null;
+}
+
+/**
+ * @see https://docs.discord.com/developers/resources/message#base-theme-types
+ */
+export enum BaseThemeType {
+	Unset,
+	Dark,
+	Light,
+	Darker,
+	Midnight,
+}
+
+/**
+ * @see https://docs.discord.com/developers/resources/message#shared-client-theme-object
+ */
+export interface APIMessageSharedClientTheme {
+	/**
+	 * The hexadecimal-encoded colors of the theme (max of 5)
+	 */
+	colors: string[];
+	/**
+	 * The direction of the theme's colors (max of 360)
+	 */
+	gradient_angle: number;
+	/**
+	 * The intensity of the theme's colors (max of 100)
+	 */
+	base_mix: number;
+	/**
+	 * The mode of the theme
+	 */
+	base_theme?: BaseThemeType | null;
 }
 
 /**
@@ -580,15 +624,21 @@ export interface APIEmbed {
 	/**
 	 * Thumbnail information
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/message#embed-object-embed-thumbnail-structure}
+	 * @see {@link https://docs.discord.com/developers/resources/message#embed-object-embed-image-structure}
 	 */
-	thumbnail?: APIEmbedThumbnail;
+	thumbnail?: APIEmbedImage;
 	/**
 	 * Video information
 	 *
 	 * @see {@link https://discord.com/developers/docs/resources/message#embed-object-embed-video-structure}
 	 */
 	video?: APIEmbedVideo;
+	/**
+	 * Audio information
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/message#embed-object-embed-audio-structure}
+	 */
+	audio?: APIEmbedAudio;
 	/**
 	 * Provider information
 	 *
@@ -609,6 +659,19 @@ export interface APIEmbed {
 	 * @see {@link https://discord.com/developers/docs/resources/message#embed-object-embed-field-structure}
 	 */
 	fields?: APIEmbedField[];
+	/**
+	 * Components that make up the embed, only present on `components` type embeds.
+	 *
+	 * @see {@link https://docs.discord.com/developers/link-previews/component-embeds}
+	 */
+	components?: APIComponentEmbedContainer[];
+	/**
+	 * Embed flags combined as a bitfield
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/message#embed-object-embed-flags}
+	 * @see {@link https://en.wikipedia.org/wiki/Bit_field}
+	 */
+	flags?: EmbedFlags;
 }
 
 /**
@@ -627,6 +690,10 @@ export enum EmbedType {
 	 * Video embed
 	 */
 	Video = 'video',
+	/**
+	 * Audio embed rendered with an inline audio player
+	 */
+	Audio = 'audio',
 	/**
 	 * Animated gif image embed rendered as a video embed
 	 */
@@ -649,29 +716,106 @@ export enum EmbedType {
 	 * Poll result embed
 	 */
 	PollResult = 'poll_result',
+	/**
+	 * Link preview built from Discord components
+	 *
+	 * @see {@link https://docs.discord.com/developers/link-previews/component-embeds}
+	 */
+	Components = 'components',
 }
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/message#embed-object-embed-thumbnail-structure}
+ * The document, inline or linked, must be a JSON object with a single, parent container component.
+ * No other component can exist at the top level with the container.
+ *
+ * @remarks A component embed can contain up to 40 components, including the parent container component.
+ * Media gallery items are capped at 10 across the entire embed, not per component. Thumbnails don't count toward this limit.
+ * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#payload-structure}
  */
-export interface APIEmbedThumbnail {
-	/**
-	 * Source url of thumbnail (only supports http(s) and attachments)
-	 */
-	url: string;
-	/**
-	 * A proxied url of the thumbnail
-	 */
-	proxy_url?: string;
-	/**
-	 * Height of thumbnail
-	 */
-	height?: number;
-	/**
-	 * Width of thumbnail
-	 */
-	width?: number;
+export interface APIComponentEmbed {
+	component: APIComponentEmbedContainer;
 }
+
+/**
+ * A button must use the link style (`style` of `5`) and may contain `id`, `type`, `url`, `style`, `label`, `emoji`,
+ * and `disabled`, with a `label`, an `emoji`, or both. Any other key invalidates the entire payload.
+ *
+ * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
+ */
+export type APIComponentEmbedButton = APIButtonComponentWithURL &
+	({ emoji: APIMessageComponentEmoji } | { label: string });
+
+/**
+ * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
+ */
+export interface APIComponentEmbedSection extends APISectionComponent {
+	accessory: APIComponentEmbedButton | APIThumbnailComponent;
+}
+
+/**
+ * The container component must be the only top-level component in a component embed.
+ * A container cannot contain another container component.
+ *
+ * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
+ */
+export interface APIComponentEmbedContainer extends APIContainerComponent {
+	components: APIComponentInEmbedContainer[];
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
+ */
+export type APIComponentInEmbedContainer =
+	| APIActionRowComponent<APIComponentEmbedButton>
+	| APIComponentEmbedSection
+	| APIMediaGalleryComponent
+	| APISeparatorComponent
+	| APITextDisplayComponent;
+
+/**
+ * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
+ */
+export type APIComponentInEmbed =
+	APIComponentEmbedButton | APIComponentEmbedContainer | APIComponentInEmbedContainer | APIThumbnailComponent;
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/message#embed-object-embed-flags}
+ */
+export enum EmbedFlags {
+	None = 0,
+	/**
+	 * This embed's media was flagged as explicit by Discord's content scanning
+	 */
+	ContainsExplicitContent = 1 << 4,
+	/**
+	 * This embed is a fallback for a reply to an activity card
+	 */
+	IsContentInventoryEntry = 1 << 5,
+	/**
+	 * This embed's media was flagged as gore by Discord's content scanning
+	 */
+	ContainsGoreContent = 1 << 6,
+	/**
+	 * This embed's media was flagged as self-harm by Discord's content scanning
+	 */
+	ContainsSelfHarmContent = 1 << 7,
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/message#embed-object-embed-media-flags}
+ */
+export enum EmbedMediaFlags {
+	None = 0,
+	/**
+	 * This image is animated
+	 */
+	IsAnimated = 1 << 5,
+}
+
+/**
+ * @deprecated Use {@link APIEmbedImage} instead.
+ */
+export interface APIEmbedThumbnail extends APIEmbedImage {}
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/message#embed-object-embed-video-structure}
@@ -693,6 +837,57 @@ export interface APIEmbedVideo {
 	 * Width of video
 	 */
 	width?: number;
+	/**
+	 * The video's media type
+	 *
+	 * @see {@link https://en.wikipedia.org/wiki/Media_type}
+	 */
+	content_type?: string;
+	/**
+	 * ThumbHash placeholder of the video
+	 *
+	 * @see {@link https://evanw.github.io/thumbhash/}
+	 */
+	placeholder?: string;
+	/**
+	 * Version of the placeholder
+	 */
+	placeholder_version?: number;
+	/**
+	 * Description (alt text) for the video
+	 */
+	description?: string;
+	/**
+	 * Embed media flags combined as a bitfield
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/message#embed-object-embed-media-flags}
+	 * @see {@link https://en.wikipedia.org/wiki/Bit_field}
+	 */
+	flags?: EmbedMediaFlags;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/message#embed-object-embed-audio-structure}
+ */
+export interface APIEmbedAudio {
+	/**
+	 * Source url of audio
+	 */
+	url?: string;
+	/**
+	 * A proxied url of the audio
+	 */
+	proxy_url?: string;
+	/**
+	 * The audio's media type
+	 *
+	 * @see {@link https://en.wikipedia.org/wiki/Media_type}
+	 */
+	content_type?: string;
+	/**
+	 * Description of the audio
+	 */
+	description?: string;
 }
 
 /**
@@ -715,6 +910,33 @@ export interface APIEmbedImage {
 	 * Width of image
 	 */
 	width?: number;
+	/**
+	 * The image's media type
+	 *
+	 * @see {@link https://en.wikipedia.org/wiki/Media_type}
+	 */
+	content_type?: string;
+	/**
+	 * ThumbHash placeholder of the image
+	 *
+	 * @see {@link https://evanw.github.io/thumbhash/}
+	 */
+	placeholder?: string;
+	/**
+	 * Version of the placeholder
+	 */
+	placeholder_version?: number;
+	/**
+	 * Description (alt text) for the image
+	 */
+	description?: string;
+	/**
+	 * Embed media flags combined as a bitfield
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/message#embed-object-embed-media-flags}
+	 * @see {@link https://en.wikipedia.org/wiki/Bit_field}
+	 */
+	flags?: EmbedMediaFlags;
 }
 
 /**
@@ -810,11 +1032,14 @@ export interface APIAttachment {
 	 */
 	filename: string;
 	/**
-	 * The title of the file
+	 * The original filename of the upload with special characters preserved
+	 *
+	 * This will be present when the filename contains special characters (e.g. Cyrillic),
+	 * in which case the `filename` field will be a sanitized version without those characters
 	 */
 	title?: string;
 	/**
-	 * Description for the file
+	 * Description (alt text) for the file (max 1024 characters)
 	 */
 	description?: string;
 	/**
@@ -833,22 +1058,37 @@ export interface APIAttachment {
 	url: string;
 	/**
 	 * A proxied url of file
+	 *
+	 * @remarks The proxy url supports images and videos (which have a defined `width` and `height`) as well as audio files, which are passed through unmodified.
+	 * For all other attachment types, the proxy returns a `415: Unsupported Media Type` error.
 	 */
 	proxy_url: string;
 	/**
-	 * Height of file (if image)
+	 * Height of file (if image or video)
 	 */
 	height?: number | null;
 	/**
-	 * Width of file (if image)
+	 * Width of file (if image or video)
 	 */
 	width?: number | null;
 	/**
+	 * ThumbHash placeholder (if image or video)
+	 *
+	 * @see {@link https://evanw.github.io/thumbhash/}
+	 */
+	placeholder?: string;
+	/**
+	 * Version of the placeholder (if image or video)
+	 */
+	placeholder_version?: number;
+	/**
 	 * Whether this attachment is ephemeral
+	 *
+	 * @remarks Ephemeral attachments will automatically be removed after a set period of time. Ephemeral attachments on messages are guaranteed to be available as long as the message itself exists.
 	 */
 	ephemeral?: boolean;
 	/**
-	 * The duration of the audio file (currently for voice messages)
+	 * The duration of the audio or video file
 	 */
 	duration_secs?: number;
 	/**
@@ -859,16 +1099,61 @@ export interface APIAttachment {
 	 * Attachment flags combined as a bitfield
 	 */
 	flags?: AttachmentFlags;
+	/**
+	 * For Clips, array of users who were in the stream
+	 */
+	clip_participants?: APIUser[];
+	/**
+	 * For Clips, when the clip was created
+	 */
+	clip_created_at?: string;
+	/**
+	 * For Clips, the application in the stream, if recognized
+	 */
+	application?: APIApplication | null;
 }
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/message#attachment-object-attachment-structure-attachment-flags}
+ * @see {@link https://docs.discord.com/developers/resources/message#attachment-object-attachment-flags}
  */
 export enum AttachmentFlags {
+	None = 0,
+	/**
+	 * This attachment is a Clip from a stream
+	 *
+	 * @see {@link https://support.discord.com/hc/en-us/articles/16861982215703}
+	 */
+	IsClip = 1 << 0,
+	/**
+	 * This attachment is the thumbnail of a thread in a media channel, displayed in the grid but not on the message
+	 */
+	IsThumbnail = 1 << 1,
 	/**
 	 * This attachment has been edited using the remix feature on mobile
+	 *
+	 * @deprecated
 	 */
 	IsRemix = 1 << 2,
+	/**
+	 * This attachment was marked as a spoiler and is blurred until clicked
+	 */
+	IsSpoiler = 1 << 3,
+	/**
+	 * This attachment was flagged as explicit by Discord's content scanning
+	 */
+	ContainsExplicitContent = 1 << 4,
+	/**
+	 * This attachment is an animated image
+	 */
+	IsAnimated = 1 << 5,
+	/**
+	 * this attachment was flagged as gore by Discord's content scanning  
+	 */
+	ContainsGoreContent = 1 << 6,
+	/**
+	 * This attachment was flagged as self-harm by Discord's content scanning  
+	 */
+	ContainsSelfHarmContent = 1 << 7,
 }
 
 /**
@@ -914,7 +1199,7 @@ export enum AllowedMentionsTypes {
 }
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/message#allowed-mentions-object-allowed-mentions-structure}
+ * @see {@link https://discord.com/developers/docs/resources/message#allowed-mentions-object}
  */
 export interface APIAllowedMentions {
 	/**
@@ -1031,6 +1316,18 @@ export enum ComponentType {
 	 * Component for uploading files
 	 */
 	FileUpload,
+	/**
+	 * Single-choice set of radio group option
+	 */
+	RadioGroup = 21,
+	/**
+	 * Multi-select group of checkboxes
+	 */
+	CheckboxGroup,
+	/**
+	 * Single checkbox for binary choice
+	 */
+	Checkbox,
 	// EVERYTHING BELOW THIS LINE SHOULD BE OLD NAMES FOR RENAMED ENUM MEMBERS //
 
 	/**
@@ -1046,8 +1343,9 @@ export enum ComponentType {
  *
  * @see {@link https://discord.com/developers/docs/components/reference#action-row}
  */
-export interface APIActionRowComponent<T extends APIComponentInActionRow>
-	extends APIBaseComponent<ComponentType.ActionRow> {
+export interface APIActionRowComponent<
+	T extends APIComponentInActionRow,
+> extends APIBaseComponent<ComponentType.ActionRow> {
 	/**
 	 * The components in the ActionRow
 	 */
@@ -1070,7 +1368,7 @@ export interface APIButtonBase<Style extends ButtonStyle> extends APIBaseCompone
  */
 export interface APIButtonComponentBase<Style extends ButtonStyle> extends APIButtonBase<Style> {
 	/**
-	 * The label to be displayed on the button
+	 * The label to be displayed on the button; max 80 characters
 	 */
 	label?: string;
 	/**
@@ -1097,12 +1395,11 @@ export interface APIMessageComponentEmoji {
 /**
  * @see {@link https://discord.com/developers/docs/components/reference#button}
  */
-export interface APIButtonComponentWithCustomId
-	extends APIButtonComponentBase<
-		ButtonStyle.Danger | ButtonStyle.Primary | ButtonStyle.Secondary | ButtonStyle.Success
-	> {
+export interface APIButtonComponentWithCustomId extends APIButtonComponentBase<
+	ButtonStyle.Danger | ButtonStyle.Primary | ButtonStyle.Secondary | ButtonStyle.Success
+> {
 	/**
-	 * The custom_id to be sent in the interaction when clicked
+	 * The custom_id to be sent in the interaction when clicked; 1-100 characters
 	 */
 	custom_id: string;
 }
@@ -1112,7 +1409,7 @@ export interface APIButtonComponentWithCustomId
  */
 export interface APIButtonComponentWithURL extends APIButtonComponentBase<ButtonStyle.Link> {
 	/**
-	 * The URL to direct users to when clicked for Link buttons
+	 * The URL to direct users to when clicked for Link buttons; max 512 characters
 	 */
 	url: string;
 }
@@ -1135,9 +1432,7 @@ export interface APIButtonComponentWithSKUId extends APIButtonBase<ButtonStyle.P
  * @see {@link https://discord.com/developers/docs/components/reference#button}
  */
 export type APIButtonComponent =
-	| APIButtonComponentWithCustomId
-	| APIButtonComponentWithSKUId
-	| APIButtonComponentWithURL;
+	APIButtonComponentWithCustomId | APIButtonComponentWithSKUId | APIButtonComponentWithURL;
 
 /**
  * @see {@link https://discord.com/developers/docs/components/reference#button-button-styles}
@@ -1195,7 +1490,7 @@ export interface APIBaseSelectMenuComponent<
 		| ComponentType.UserSelect,
 > extends APIBaseComponent<T> {
 	/**
-	 * A developer-defined identifier for the select menu, max 100 characters
+	 * A developer-defined identifier for the select menu, 1-100 characters
 	 */
 	custom_id: string;
 	/**
@@ -1205,6 +1500,7 @@ export interface APIBaseSelectMenuComponent<
 	/**
 	 * The minimum number of items that must be chosen; min 0, max 25
 	 *
+	 * @remarks `min_values` must be either omitted or at least `1` if `required` is omitted or `true`.
 	 * @defaultValue `1`
 	 */
 	min_values?: number;
@@ -1217,6 +1513,7 @@ export interface APIBaseSelectMenuComponent<
 	/**
 	 * Disable the select
 	 *
+	 * @remarks Using `disabled` in a modal will result in an error. Modals can not currently have disabled components in them.
 	 * @defaultValue `false`
 	 */
 	disabled?: boolean;
@@ -1240,7 +1537,7 @@ export interface APIBaseAutoPopulatedSelectMenuComponent<
 	D extends SelectMenuDefaultValueType,
 > extends APIBaseSelectMenuComponent<T> {
 	/**
-	 * List of default values for auto-populated select menu components
+	 * List of default values for auto-populated select menu components; number of default values must be in the range defined by `min_values` and `max_values`
 	 */
 	default_values?: APISelectMenuDefaultValue<D>[];
 }
@@ -1312,8 +1609,10 @@ export type APIMentionableSelectComponent = APIBaseAutoPopulatedSelectMenuCompon
  *
  * @see {@link https://discord.com/developers/docs/components/reference#channel-select}
  */
-export interface APIChannelSelectComponent
-	extends APIBaseAutoPopulatedSelectMenuComponent<ComponentType.ChannelSelect, SelectMenuDefaultValueType.Channel> {
+export interface APIChannelSelectComponent extends APIBaseAutoPopulatedSelectMenuComponent<
+	ComponentType.ChannelSelect,
+	SelectMenuDefaultValueType.Channel
+> {
 	/**
 	 * List of channel types to include in the ChannelSelect component
 	 */
@@ -1341,10 +1640,7 @@ export interface APISelectMenuDefaultValue<T extends SelectMenuDefaultValueType>
  * @see {@link https://discord.com/developers/docs/components/reference}
  */
 export type APIAutoPopulatedSelectMenuComponent =
-	| APIChannelSelectComponent
-	| APIMentionableSelectComponent
-	| APIRoleSelectComponent
-	| APIUserSelectComponent;
+	APIChannelSelectComponent | APIMentionableSelectComponent | APIRoleSelectComponent | APIUserSelectComponent;
 
 /**
  * @see {@link https://discord.com/developers/docs/components/reference}
@@ -1404,22 +1700,23 @@ export interface APITextInputComponent extends APIBaseComponent<ComponentType.Te
 	 * Text that appears on top of the text input field, max 45 characters.
 	 *
 	 * @remarks Cannot be used in a label component.
+	 * @deprecated Use {@link APILabelComponent.label} and {@link APILabelComponent.description} instead
 	 */
 	label?: string;
 	/**
-	 * Placeholder for the text input
+	 * Custom placeholder text if the input is empty; max 100 characters
 	 */
 	placeholder?: string;
 	/**
-	 * The pre-filled text in the text input
+	 * The pre-filled text in the text input; max 4000 characters
 	 */
 	value?: string;
 	/**
-	 * Minimal length of text input
+	 * Minimal length of text input; min 0, max 4000
 	 */
 	min_length?: number;
 	/**
-	 * Maximal length of text input
+	 * Maximal length of text input; min 1, max 4000
 	 */
 	max_length?: number;
 	/**
@@ -1428,6 +1725,9 @@ export interface APITextInputComponent extends APIBaseComponent<ComponentType.Te
 	required?: boolean;
 }
 
+/**
+ * @unstable This enum is currently not documented by Discord
+ */
 export enum UnfurledMediaItemLoadingState {
 	Unknown,
 	Loading,
@@ -1440,35 +1740,116 @@ export enum UnfurledMediaItemLoadingState {
  */
 export interface APIUnfurledMediaItem {
 	/**
-	 * Supports arbitrary urls and attachment://<filename> references
+	 * Supports arbitrary urls and `attachment://<filename>` references
 	 */
 	url: string;
 	/**
-	 * The proxied url of the media item. This field is ignored and provided by the API as part of the response
+	 * The proxied url of the media item
+	 *
+	 * @remarks This field is ignored and provided by the API as part of the response.
 	 */
 	proxy_url?: string;
 	/**
-	 * The width of the media item. This field is ignored and provided by the API as part of the response
+	 * The width of the media item (if image or video)
+	 *
+	 * @remarks This field is ignored and provided by the API as part of the response.
 	 */
 	width?: number | null;
 	/**
-	 * The height of the media item. This field is ignored and provided by the API as part of the response
+	 * The height of the media item (if image or video)
+	 *
+	 * @remarks This field is ignored and provided by the API as part of the response.
 	 */
 	height?: number | null;
+	/**
+	 * ThumbHash placeholder (if image or video)
+	 *
+	 * @remarks This field is ignored and provided by the API as part of the response.
+	 * @see {@link https://evanw.github.io/thumbhash/}
+	 */
 	placeholder?: string | null;
+	/**
+	 * Version of the placeholder (if image or video)
+	 *
+	 * @remarks This field is ignored and provided by the API as part of the response.
+	 */
 	placeholder_version?: number | null;
 	/**
-	 * The media type of the content. This field is ignored and provided by the API as part of the response
+	 * The media type of the content
 	 *
+	 * @remarks This field is ignored and provided by the API as part of the response.
 	 * @see {@link https://en.wikipedia.org/wiki/Media_type}
 	 */
 	content_type?: string | null;
-	loading_state?: UnfurledMediaItemLoadingState;
-	flags?: number;
 	/**
-	 * The id of the uploaded attachment. This field is ignored and provided by the API as part of the response
+	 * @unstable This field is currently not documented by Discord
+	 */
+	loading_state?: UnfurledMediaItemLoadingState;
+	/**
+	 * Unfurled media item flags combined as a bitfield
+	 *
+	 * @remarks This field is ignored and provided by the API as part of the response.
+	 * @see {@link https://docs.discord.com/developers/components/reference#unfurled-media-item-unfurled-media-item-flags}
+	 * @see {@link https://en.wikipedia.org/wiki/Bit_field}
+	 */
+	flags?: UnfurledMediaItemFlags;
+	/**
+	 * Content scan metadata object
+	 *
+	 * @remarks This field is ignored and provided by the API as part of the response.
+	 * @see {@link https://docs.discord.com/developers/components/reference#unfurled-media-item-content-scan-metadata-structure}
+	 */
+	content_scan_metadata?: UnfurledMediaItemContentScanMetadata;
+	/**
+	 * The id of the uploaded attachment.
+	 *
+	 * @remarks This field is ignored and provided by the API as part of the response.
+	 * @remarks Only present if the media item was uploaded as an attachment.
 	 */
 	attachment_id?: Snowflake;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/components/reference#unfurled-media-item-content-scan-metadata-structure}
+ */
+export interface UnfurledMediaItemContentScanMetadata {
+	/**
+	 * Content scan metadata flags combined as a bitfield
+	 *
+	 * @see {@link https://docs.discord.com/developers/components/reference#unfurled-media-item-content-scan-metadata-flags}
+	 * @see {@link https://en.wikipedia.org/wiki/Bit_field}
+	 */
+	flags: UnfurledMediaItemContentScanMetadataFlags;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/components/reference#unfurled-media-item-content-scan-metadata-flags}
+ */
+export enum UnfurledMediaItemContentScanMetadataFlags {
+	None = 0,
+	/**
+	 * This media was flagged as explicit by Discord's content scanning
+	 */
+	IsExplicitContent = 1 << 0,
+	/**
+	 * This media was flagged as gore by Discord's content scanning
+	 */
+	IsGoreContent = 1 << 1,
+	/**
+	 * This media was flagged as self-harm by Discord's content scanning
+	 */
+	IsSelfHarmContent = 1 << 2,
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/components/reference#unfurled-media-item-unfurled-media-item-flags}
+ */
+export enum UnfurledMediaItemFlags {
+	None = 0,
+	/**
+	 * This image is animated
+	 */
+	IsAnimated = 1 << 0,
 }
 
 /**
@@ -1480,7 +1861,9 @@ export interface APIUnfurledMediaItem {
  */
 export interface APISectionComponent extends APIBaseComponent<ComponentType.Section> {
 	/**
-	 * One to three text components
+	 * One to three child components
+	 *
+	 * @remarks Don't hardcode `components` to contain only text components. Discord may add other components in the future.
 	 */
 	components: APITextDisplayComponent[];
 	/**
@@ -1492,13 +1875,13 @@ export interface APISectionComponent extends APIBaseComponent<ComponentType.Sect
 /**
  * A Text Display is a top-level content component that allows you to add text to your message formatted with markdown and mention users and roles. This is similar to the content field of a message, but allows you to add multiple text components, controlling the layout of your message.
  *
- * Text Displays are only available in messages.
+ * The character count of all text display components in a message or modal may total up to 4000 characters.
  *
  * @see {@link https://discord.com/developers/docs/components/reference#text-display}
  */
 export interface APITextDisplayComponent extends APIBaseComponent<ComponentType.TextDisplay> {
 	/**
-	 * Text that will be displayed similar to a message
+	 * Text that will be displayed similar to a message (up to 4000 characters)
 	 */
 	content: string;
 }
@@ -1516,7 +1899,7 @@ export interface APIThumbnailComponent extends APIBaseComponent<ComponentType.Th
 	 */
 	media: APIUnfurledMediaItem;
 	/**
-	 * Alt text for the media
+	 * Alt text for the media, max 1024 characters
 	 */
 	description?: string | null;
 	/**
@@ -1536,7 +1919,7 @@ export interface APIMediaGalleryItem {
 	 */
 	media: APIUnfurledMediaItem;
 	/**
-	 * Alt text for the media
+	 * Alt text for the media, max 1024 characters
 	 */
 	description?: string | null;
 	/**
@@ -1625,7 +2008,7 @@ export interface APISeparatorComponent extends APIBaseComponent<ComponentType.Se
 }
 
 /**
- * A Container is a top-level layout component that holds up to 10 components. Containers are visually distinct from surrounding components and has an optional customizable color bar.
+ * A Container is a top-level layout component. Containers are visually distinct from surrounding components and has an optional customizable color bar.
  *
  * Containers are only available in messages.
  *
@@ -1643,7 +2026,7 @@ export interface APIContainerComponent extends APIBaseComponent<ComponentType.Co
 	 */
 	spoiler?: boolean;
 	/**
-	 * Up to 10 components of the type action row, text display, section, media gallery, separator, or file
+	 * Child components of the type action row, text display, section, media gallery, separator, or file
 	 */
 	components: APIComponentInContainer[];
 }
@@ -1685,9 +2068,136 @@ export interface APIFileUploadComponent extends APIBaseComponent<ComponentType.F
 	 */
 	max_values?: number;
 	/**
-	 * Whether the file upload requires files to be uploaded before submitting the modal (defaults to `true`)
+	 * Allowed file types that can be uploaded; max 10
+	 *
+	 * If only dot-prefixed extensions are specified, you must also include `.jpg` for image uploads
+	 * and both `.mp4` and `.mov` for video uploads because of mobile platform limitations.
+	 *
+	 * @see {@link https://docs.discord.com/developers/reference#file-type-filtering}
+	 */
+	file_types?: FileUploadType[];
+	/**
+	 * Whether the file upload requires files to be uploaded before submitting the modal
+	 *
+	 * @defaultValue `true`
 	 */
 	required?: boolean;
+}
+
+/**
+ * @see {@link https://discord.com/developers/docs/components/reference#radio-group}
+ */
+export interface APIRadioGroupComponent extends APIBaseComponent<ComponentType.RadioGroup> {
+	/**
+	 * Id for the radio group; max 100 characters
+	 */
+	custom_id: string;
+	/**
+	 * 2-10 radio group options within the radio group component
+	 */
+	options: APIRadioGroupOption[];
+	/**
+	 * Whether the radio group requires selection before submitting the modal
+	 *
+	 * @defaultValue `true`
+	 */
+	required?: boolean;
+}
+
+/**
+ * @see {@link https://discord.com/developers/docs/components/reference#radio-group-option-structure}
+ */
+export interface APIRadioGroupOption {
+	/**
+	 * The value of the radio group option; max 100 characters
+	 */
+	value: string;
+	/**
+	 * The label text; max 100 characters
+	 */
+	label: string;
+	/**
+	 * An optional description for the radio group option; max 100 characters
+	 */
+	description?: string;
+	/**
+	 * Whether this option is selected by default
+	 *
+	 * @defaultValue `false`
+	 */
+	default?: boolean;
+}
+
+/**
+ * @see {@link https://discord.com/developers/docs/components/reference#checkbox-group}
+ */
+export interface APICheckboxGroupComponent extends APIBaseComponent<ComponentType.CheckboxGroup> {
+	/**
+	 * Id for the checkbox group; max 100 characters
+	 */
+	custom_id: string;
+	/**
+	 * Checkbox group option within the component; max 10
+	 */
+	options: APICheckboxGroupOption[];
+	/**
+	 * Minimum number of checkbox that can be selected; min 0, max 10
+	 *
+	 * @defaultValue `1`
+	 */
+	min_values?: number;
+	/**
+	 * Maximum number of checkbox that can be selected; min 1, max 10
+	 *
+	 * @defaultValue {@link APICheckboxGroupComponent.options} length
+	 */
+	max_values?: number;
+	/**
+	 * Whether selecting within the group is required before submitting the modal
+	 *
+	 * @defaultValue `true`
+	 */
+	required?: boolean;
+}
+
+/**
+ * @see {@link https://discord.com/developers/docs/components/reference#checkbox-group-option-structure}
+ */
+export interface APICheckboxGroupOption {
+	/**
+	 * The value of the checkbox group option; max 100 characters
+	 */
+	value: string;
+	/**
+	 * The label text; max 100 characters
+	 */
+	label: string;
+	/**
+	 * An optional description for the checkbox group option; max 100 characters;
+	 */
+	description?: string;
+	/**
+	 * Whether this option is selected by default
+	 *
+	 * @defaultValue `false`
+	 */
+	default?: boolean;
+}
+
+/**
+ * @see {@link https://discord.com/developers/docs/components/reference#checkbox}
+ */
+export interface APICheckboxComponent extends APIBaseComponent<ComponentType.Checkbox> {
+	/**
+	 * Id for the checkbox; max 100 characters
+	 */
+	custom_id: string;
+	/**
+	 * Whether this checkbox is selected by default
+	 *
+	 * @defaultValue `false`
+	 */
+	default?: boolean;
 }
 
 /**
@@ -1770,7 +2280,13 @@ export type APIComponentInModalActionRow = APITextInputComponent;
 /**
  * @see {@link https://discord.com/developers/docs/components/reference#label-label-child-components}
  */
-export type APIComponentInLabel = APIFileUploadComponent | APISelectMenuComponent | APITextInputComponent;
+export type APIComponentInLabel =
+	| APICheckboxComponent
+	| APICheckboxGroupComponent
+	| APIFileUploadComponent
+	| APIRadioGroupComponent
+	| APISelectMenuComponent
+	| APITextInputComponent;
 
 /**
  * @see {@link https://discord.com/developers/docs/components/reference#section}
@@ -1819,4 +2335,199 @@ export interface APIMessagePin {
 	 * The pinned message
 	 */
 	message: APIMessage;
+}
+
+/**
+ * @remarks All types can be negated by prefixing them with `-`, which means results will not include messages that match the type.
+ * @see {@link https://docs.discord.com/developers/resources/message#search-guild-messages-author-types}
+ */
+export enum MessageSearchAuthorType {
+	/**
+	 * Return messages sent by user accounts
+	 */
+	User = 'user',
+	/**
+	 * Return messages sent by bot accounts
+	 */
+	Bot = 'bot',
+	/**
+	 * Return messages sent by webhooks
+	 */
+	Webhook = 'webhook',
+	/**
+	 * Return messages not sent by user accounts
+	 */
+	NotUser = '-user',
+	/**
+	 * Return messages not sent by bot accounts
+	 */
+	NotBot = '-bot',
+	/**
+	 * Return messages not sent by webhooks
+	 */
+	NotWebhook = '-webhook',
+}
+
+/**
+ * @remarks All types can be negated by prefixing them with `-`, which means results will not include messages that match the type.
+ * @see {@link https://docs.discord.com/developers/resources/message#search-guild-messages-search-has-types}
+ */
+export enum MessageSearchHasType {
+	/**
+	 * Return messages that have an image
+	 */
+	Image = 'image',
+	/**
+	 * Return messages that have a sound attachment
+	 */
+	Sound = 'sound',
+	/**
+	 * Return messages that have a video
+	 */
+	Video = 'video',
+	/**
+	 * Return messages that have an attachment
+	 */
+	File = 'file',
+	/**
+	 * Return messages that have a sent sticker
+	 */
+	Sticker = 'sticker',
+	/**
+	 * Return messages that have an embed
+	 */
+	Embed = 'embed',
+	/**
+	 * Return messages that have a link
+	 */
+	Link = 'link',
+	/**
+	 * Return messages that have a poll
+	 */
+	Poll = 'poll',
+	/**
+	 * Return messages that have a forwarded message
+	 */
+	Snapshot = 'snapshot',
+	/**
+	 * Return messages that don't have an image
+	 */
+	NotImage = '-image',
+	/**
+	 * Return messages that don't have a sound attachment
+	 */
+	NotSound = '-sound',
+	/**
+	 * Return messages that don't have a video
+	 */
+	NotVideo = '-video',
+	/**
+	 * Return messages that don't have an attachment
+	 */
+	NotFile = '-file',
+	/**
+	 * Return messages that don't have a sent sticker
+	 */
+	NotSticker = '-sticker',
+	/**
+	 * Return messages that don't have an embed
+	 */
+	NotEmbed = '-embed',
+	/**
+	 * Return messages that don't have a link
+	 */
+	NotLink = '-link',
+	/**
+	 * Return messages that don't have a poll
+	 */
+	NotPoll = '-poll',
+	/**
+	 * Return messages that don't have a forwarded message
+	 */
+	NotSnapshot = '-snapshot',
+}
+
+/**
+ * @remarks These do not correspond 1:1 to actual {@link https://docs.discord.com/developers/resources/message#embed-object-embed-types | embed types} and encompass a wider range of actual types.
+ * @see {@link https://docs.discord.com/developers/resources/message#search-guild-messages-search-embed-types}
+ */
+export enum MessageSearchEmbedType {
+	/**
+	 * Return messages that have an image embed
+	 */
+	Image = 'image',
+	/**
+	 * Return messages that have a video embed
+	 */
+	Video = 'video',
+	/**
+	 * Return messages that have a gifv embed
+	 *
+	 * @remarks Messages sent before February 24, 2026 may not be properly indexed under the `gif` embed type.
+	 */
+	Gif = 'gif',
+	/**
+	 * Return messages that have a sound embed
+	 */
+	Sound = 'sound',
+	/**
+	 * Return messages that have an article embed
+	 */
+	Article = 'article',
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/message#search-guild-messages-search-sort-modes}
+ */
+export enum MessageSearchSortMode {
+	/**
+	 * Sort by the message creation time (default)
+	 */
+	Timestamp = 'timestamp',
+	/**
+	 * Sort by the relevance of the message to the search query
+	 */
+	Relevance = 'relevance',
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/message#search-guild-messages}
+ */
+export interface APIMessageSearchIndexNotReadyResponse {
+	message: string;
+	code: number;
+	documents_indexed: number;
+	retry_after: number;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/message#search-guild-messages-response-body}
+ */
+export interface APIMessageSearchResult {
+	/**
+	 * Whether the guild is undergoing a deep historical indexing operation
+	 */
+	doing_deep_historical_index: boolean;
+	/**
+	 * The number of documents that have been indexed during the current index operation, if any
+	 */
+	documents_indexed?: number;
+	/**
+	 * The total number of results that match the query
+	 */
+	total_results: number;
+	/**
+	 * A nested array of messages that match the query
+	 *
+	 * @remarks The nested array was used to provide surrounding context to search results. However, surrounding context is no longer returned.
+	 */
+	messages: Omit<APIMessage, 'reactions'>[][];
+	/**
+	 * The threads that contain the returned messages
+	 */
+	threads?: APIThreadChannel[];
+	/**
+	 * A thread member object for each returned thread the current user has joined
+	 */
+	members?: APIThreadMember[];
 }

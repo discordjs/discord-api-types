@@ -7,6 +7,7 @@
 import type { Snowflake } from '../../globals.ts';
 import type { APIThreadChannel, APIThreadMember } from './channel.ts';
 import type { APIEmoji } from './emoji.ts';
+import type { APIGuildMember } from './guild.ts';
 import type { APIUser } from './user.ts';
 
 /**
@@ -132,6 +133,10 @@ export interface GatewayPresenceClientStatus {
 	 * The user's status set for an active web (browser, bot account) application session
 	 */
 	web?: PresenceUpdateReceiveStatus;
+	/**
+	 * The user's status set for an active virtual reality application session
+	 */
+	vr?: PresenceUpdateReceiveStatus;
 }
 
 /**
@@ -200,7 +205,7 @@ export interface GatewayActivity {
 	 *
 	 * @see {@link https://discord.com/developers/docs/topics/gateway-events#activity-object-activity-emoji}
 	 */
-	emoji?: GatewayActivityEmoji;
+	emoji?: GatewayActivityEmoji | null;
 	session_id?: string;
 	/**
 	 * Information for the current party of the player
@@ -338,19 +343,63 @@ export interface GatewayActivityParty {
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#activity-object-activity-assets}
  */
-export type GatewayActivityAssets = Partial<
-	Record<'large_image' | 'large_text' | 'large_url' | 'small_image' | 'small_text' | 'small_url', string>
->;
+export interface GatewayActivityAssets {
+	/**
+	 * @see {@link https://discord.com/developers/docs/events/gateway-events#activity-object-activity-asset-image}
+	 */
+	large_image?: string;
+	/**
+	 * Text displayed when hovering over the large image of the activity
+	 */
+	large_text?: string;
+	/**
+	 * URL that is opened when clicking on the large image
+	 */
+	large_url?: string;
+	/**
+	 * @see {@link https://discord.com/developers/docs/events/gateway-events#activity-object-activity-asset-image}
+	 */
+	small_image?: string;
+	/**
+	 * Text displayed when hovering over the small image of the activity
+	 */
+	small_text?: string;
+	/**
+	 * URL that is opened when clicking on the small image
+	 */
+	small_url?: string;
+	/**
+	 * Displayed as a banner on a Game Invite.
+	 *
+	 * @see {@link https://discord.com/developers/docs/events/gateway-events#activity-object-activity-asset-image | Activity Asset Image}
+	 * @see {@link https://discord.com/developers/docs/discord-social-sdk/development-guides/managing-game-invites | Game Invite}
+	 */
+	invite_cover_image?: string;
+}
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#activity-object-activity-secrets}
  */
-export type GatewayActivitySecrets = Partial<Record<'join' | 'match' | 'spectate', string>>;
+export interface GatewayActivitySecrets {
+	/**
+	 * The secret for joining a party
+	 */
+	join?: string;
+	/**
+	 * The secret for spectating a game
+	 */
+	spectate?: string;
+	/**
+	 * The secret for a specific instance of a match
+	 */
+	match?: string;
+}
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#activity-object-activity-flags}
  */
 export enum ActivityFlags {
+	None = 0,
 	Instance = 1 << 0,
 	Join = 1 << 1,
 	Spectate = 1 << 2,
@@ -396,6 +445,22 @@ export interface GatewayThreadListSync {
 }
 
 /**
+ * A thread member sent in the `added_members` field of the `THREAD_MEMBERS_UPDATE` event
+ *
+ * @see {@link https://docs.discord.com/developers/events/gateway-events#thread-members-update-thread-members-update-event-fields}
+ */
+export interface GatewayThreadMembersUpdateAddedMember extends APIThreadMember {
+	/**
+	 * The guild member object for the added thread member
+	 */
+	member: APIGuildMember;
+	/**
+	 * The presence object for the added thread member
+	 */
+	presence: GatewayGuildMembersChunkPresence | null;
+}
+
+/**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#thread-members-update-thread-members-update-event-fields}
  */
 export interface GatewayThreadMembersUpdate {
@@ -414,7 +479,7 @@ export interface GatewayThreadMembersUpdate {
 	/**
 	 * The members that were added to the thread
 	 */
-	added_members?: APIThreadMember[];
+	added_members?: GatewayThreadMembersUpdateAddedMember[];
 	/**
 	 * The ids of the members that were removed from the thread
 	 */

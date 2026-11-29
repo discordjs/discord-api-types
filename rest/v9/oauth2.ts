@@ -1,10 +1,17 @@
 import type { Permissions, Snowflake } from '../../globals';
-import type { APIApplication, APIGuild, APIUser, APIWebhook, OAuth2Scopes } from '../../payloads/v9/index';
+import type {
+	APIApplication,
+	APIGuild,
+	APIUser,
+	APIWebhook,
+	ApplicationIntegrationType,
+	OAuth2Scopes,
+} from '../../payloads/v9/index';
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/oauth2#get-current-bot-application-information}
  */
-export type RESTGetAPIOAuth2CurrentApplicationResult = Omit<APIApplication, 'flags'>;
+export type RESTGetAPIOAuth2CurrentApplicationResult = APIApplication;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/oauth2#get-current-authorization-information}
@@ -38,6 +45,15 @@ export interface RESTOAuth2AuthorizationQuery {
 	redirect_uri?: string;
 	state?: string;
 	prompt?: 'consent' | 'none';
+	/**
+	 * The installation context for the authorization
+	 *
+	 * @remarks
+	 * Only relevant when `scope` contains `applications.commands`.
+	 * The application must be configured in the Developer Portal to support the provided `integration_type`.
+	 * @see {@link https://docs.discord.com/developers/resources/application#installation-context}
+	 */
+	integration_type?: ApplicationIntegrationType;
 }
 
 /**
@@ -54,6 +70,12 @@ export interface RESTPostOAuth2TokenRevocationQuery {
 export interface RESTPostOAuth2AuthorizationQueryResult {
 	code: string;
 	state?: string;
+	/**
+	 * The issuer identifier of the authorization server
+	 *
+	 * @see {@link https://docs.discord.com/developers/topics/oauth2#issuer-identification}
+	 */
+	iss: 'https://discord.com';
 }
 
 /**
@@ -74,8 +96,7 @@ export type RESTPostOAuth2AccessTokenURLEncodedData = RESTOAuth2TokenOptionalCli
 };
 
 export type RESTOAuth2TokenOptionalClientCredentials =
-	| { client_id: Snowflake; client_secret: string }
-	| { client_id?: never; client_secret?: never };
+	{ client_id: Snowflake; client_secret: string } | { client_id?: never; client_secret?: never };
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/oauth2#authorization-code-grant-access-token-response}
@@ -116,7 +137,19 @@ export interface RESTOAuth2ImplicitAuthorizationQuery {
 /**
  * @see {@link https://discord.com/developers/docs/topics/oauth2#implicit-grant-redirect-url-example}
  */
-export type RESTOAuth2ImplicitAuthorizationURLFragmentResult = Omit<RESTPostOAuth2AccessTokenResult, 'refresh_token'>;
+export interface RESTOAuth2ImplicitAuthorizationURLFragmentResult {
+	access_token: string;
+	token_type: string;
+	expires_in: number;
+	scope: string;
+	state?: string;
+	/**
+	 * The issuer identifier of the authorization server
+	 *
+	 * @see {@link https://docs.discord.com/developers/topics/oauth2#issuer-identification}
+	 */
+	iss: 'https://discord.com';
+}
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/oauth2#client-credentials-grant}
@@ -126,7 +159,7 @@ export interface RESTPostOAuth2ClientCredentialsURLEncodedData {
 	scope: string;
 }
 
-export type RESTPostOAuth2ClientCredentialsResult = RESTOAuth2ImplicitAuthorizationURLFragmentResult;
+export type RESTPostOAuth2ClientCredentialsResult = Omit<RESTPostOAuth2AccessTokenResult, 'refresh_token'>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/oauth2#bot-authorization-flow-bot-auth-parameters}
@@ -139,7 +172,7 @@ export interface RESTOAuth2BotAuthorizationQuery {
 	/**
 	 * Needs to include bot for the bot flow
 	 */
-	scope:
+	scope?:
 		| `${OAuth2Scopes.Bot} ${string}`
 		| `${OAuth2Scopes.Bot}`
 		| `${string} ${OAuth2Scopes.Bot} ${string}`
@@ -158,6 +191,12 @@ export interface RESTOAuth2BotAuthorizationQuery {
 	 * `true` or `false`—disallows the user from changing the guild dropdown
 	 */
 	disable_guild_select?: boolean;
+	/**
+	 * The installation context for the authorization
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/application#application-object-application-integration-types}
+	 */
+	integration_type?: ApplicationIntegrationType;
 }
 
 /**
@@ -181,11 +220,18 @@ export interface RESTOAuth2AdvancedBotAuthorizationQuery {
 	disable_guild_select?: boolean;
 	response_type: string;
 	redirect_uri?: string;
+	integration_type?: ApplicationIntegrationType;
 }
 
 export interface RESTOAuth2AdvancedBotAuthorizationQueryResult {
 	code: string;
 	state?: string;
+	/**
+	 * The issuer identifier of the authorization server
+	 *
+	 * @see {@link https://docs.discord.com/developers/topics/oauth2#issuer-identification}
+	 */
+	iss: 'https://discord.com';
 	guild_id: Snowflake;
 	permissions: Permissions;
 }

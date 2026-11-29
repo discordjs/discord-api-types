@@ -12,7 +12,7 @@ import type { APIUser } from './user';
 import type { ApplicationWebhookEventType } from './webhook';
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/application#application-object}
+ * @see {@link https://docs.discord.com/developers/resources/application#application-object}
  */
 export interface APIApplication {
 	/**
@@ -81,7 +81,7 @@ export interface APIApplication {
 	 */
 	team: APITeam | null;
 	/**
-	 * If this application is a game sold on Discord, this field will be the guild to which it has been linked
+	 * Guild associated with the application. For example, a developer support server.
 	 */
 	guild_id?: Snowflake;
 	/**
@@ -97,15 +97,24 @@ export interface APIApplication {
 	 */
 	slug?: string;
 	/**
-	 * If this application is a game sold on Discord, this field will be the hash of the image on store embeds
+	 * The application's default rich presence invite cover image hash
 	 */
 	cover_image?: string;
 	/**
-	 * The application's public flags
+	 * The application's legacy public flags
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/application#application-object-application-flags}
+	 * @remarks This number will not grow beyond 31 bits. New flag bits beyond bit 30 will only appear in {@link APIApplication.flags_new}.
+	 * Requests that accept flag values should continue to use this field.
+	 * @see {@link https://docs.discord.com/developers/resources/application#application-object-application-flags}
 	 */
 	flags: ApplicationFlags;
+	/**
+	 * The application's public flags, as a string-serialized integer containing the full set of flag bits
+	 *
+	 * @remarks This field is for response serialization only. Requests that accept flag values should continue to use {@link APIApplication.flags}.
+	 * @see {@link https://docs.discord.com/developers/resources/application#application-object-application-flags}
+	 */
+	flags_new: string;
 	/**
 	 * Approximate count of guilds the application has been added to
 	 */
@@ -154,7 +163,7 @@ export interface APIApplication {
 	/**
 	 * If webhook events are enabled for the app
 	 */
-	event_webhooks_status: ApplicationWebhookEventStatus;
+	event_webhooks_status?: ApplicationWebhookEventStatus;
 	/**
 	 * List of webhook event types the app subscribes to
 	 */
@@ -175,9 +184,10 @@ export type APIApplicationIntegrationTypesConfigMap = {
 };
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/application#application-object-application-flags}
+ * @see {@link https://docs.discord.com/developers/resources/application#application-object-application-flags}
  */
 export enum ApplicationFlags {
+	None = 0,
 	/**
 	 * @unstable This application flag is currently not documented by Discord but has a known value which we will try to keep up to date.
 	 */
@@ -315,6 +325,68 @@ export enum ApplicationRoleConnectionMetadataType {
 	 * The metadata value (`integer`) is not equal to the guild's configured value (`integer`; `1`)
 	 */
 	BooleanNotEqual,
+}
+
+/**
+ * @see {@link https://discord.com/developers/docs/resources/application#get-application-activity-instance-activity-location-kind-enum}
+ */
+export enum ActivityLocationKind {
+	/**
+	 * Location is a guild channel
+	 */
+	GuildChannel = 'gc',
+	/**
+	 * Location is a private channel, such as a DM or GDM
+	 */
+	PrivateChannel = 'pc',
+}
+
+/**
+ * @see {@link https://discord.com/developers/docs/resources/application#get-application-activity-instance-activity-location-object}
+ */
+export interface APIActivityLocation {
+	/**
+	 * Unique identifier for the location
+	 */
+	id: string;
+	/**
+	 * Enum describing kind of location
+	 */
+	kind: ActivityLocationKind;
+	/**
+	 * ID of the channel
+	 */
+	channel_id: Snowflake;
+	/**
+	 * ID of the guild
+	 */
+	guild_id?: Snowflake | null;
+}
+
+/**
+ * @see {@link https://discord.com/developers/docs/resources/application#get-application-activity-instance-activity-instance-object}
+ */
+export interface APIActivityInstance {
+	/**
+	 * Application ID
+	 */
+	application_id: Snowflake;
+	/**
+	 * Activity instance ID
+	 */
+	instance_id: string;
+	/**
+	 * Unique identifier for the launch
+	 */
+	launch_id: Snowflake;
+	/**
+	 * Location the instance is running in
+	 */
+	location: APIActivityLocation;
+	/**
+	 * IDs of the users currently connected to the instance
+	 */
+	users: Snowflake[];
 }
 
 /**

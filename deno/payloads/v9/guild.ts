@@ -9,7 +9,7 @@ import type { PresenceUpdateReceiveStatus } from './gateway.ts';
 import type { OAuth2Scopes } from './oauth2.ts';
 import type { APIRole } from './permissions.ts';
 import type { APISticker } from './sticker.ts';
-import type { APIAvatarDecorationData, APIUser } from './user.ts';
+import type { APIAvatarDecorationData, APICollectibles, APIUser } from './user.ts';
 
 export interface APIBaseGuild {
 	/**
@@ -127,7 +127,7 @@ export interface APIGuild extends APIPartialGuild {
 	 * @see {@link https://discord.com/developers/docs/resources/voice#voice-region-object}
 	 * @deprecated This field has been deprecated in favor of `rtc_region` on the channel.
 	 */
-	region: string;
+	region?: string | null;
 	/**
 	 * ID of afk channel
 	 */
@@ -275,7 +275,7 @@ export interface APIGuild extends APIPartialGuild {
 	 *
 	 * @see {@link https://discord.com/developers/docs/resources/sticker#sticker-object}
 	 */
-	stickers: APISticker[];
+	stickers?: APISticker[];
 	/**
 	 * Whether the guild has the boost progress bar enabled.
 	 */
@@ -388,6 +388,7 @@ export enum GuildHubType {
  * @see {@link https://discord.com/developers/docs/resources/guild#guild-object-system-channel-flags}
  */
 export enum GuildSystemChannelFlags {
+	None = 0,
 	/**
 	 * Suppress member join notifications
 	 */
@@ -453,9 +454,21 @@ export enum GuildFeature {
 	 */
 	Discoverable = 'DISCOVERABLE',
 	/**
+	 * Guild is able to set gradient colors to roles
+	 */
+	EnhancedRoleColors = 'ENHANCED_ROLE_COLORS',
+	/**
 	 * Guild is able to be featured in the directory
 	 */
 	Featurable = 'FEATURABLE',
+	/**
+	 * Guild has access to guest invites
+	 */
+	GuestsEnabled = 'GUESTS_ENABLED',
+	/**
+	 * Guild has access to set guild tags
+	 */
+	GuildTags = 'GUILD_TAGS',
 	/**
 	 * Guild is listed in a directory channel
 	 */
@@ -487,15 +500,15 @@ export enum GuildFeature {
 	 */
 	MemberVerificationGateEnabled = 'MEMBER_VERIFICATION_GATE_ENABLED',
 	/**
-	 * Guild has increased custom soundboard sound slots
-	 */
-	MoreSoundboard = 'MORE_SOUNDBOARD',
-	/**
 	 * Guild has enabled monetization
 	 *
 	 * @unstable This feature is no longer documented by Discord
 	 */
 	MonetizationEnabled = 'MONETIZATION_ENABLED',
+	/**
+	 * Guild has increased custom soundboard sound slots
+	 */
+	MoreSoundboard = 'MORE_SOUNDBOARD',
 	/**
 	 * Guild has increased custom sticker slots
 	 */
@@ -509,6 +522,12 @@ export enum GuildFeature {
 	 */
 	Partnered = 'PARTNERED',
 	/**
+	 * Guild has migrated to the new pin messages permission
+	 *
+	 * @unstable This feature is currently not documented by Discord, but has known value
+	 */
+	PinPermissionMigrationComplete = 'PIN_PERMISSION_MIGRATION_COMPLETE',
+	/**
 	 * Guild can be previewed before joining via Membership Screening or the directory
 	 */
 	PreviewEnabled = 'PREVIEW_ENABLED',
@@ -516,6 +535,10 @@ export enum GuildFeature {
 	 * Guild has access to create private threads
 	 */
 	PrivateThreads = 'PRIVATE_THREADS',
+	/**
+	 * Guild has enabled requiring admin to prune members
+	 */
+	PruneRequiresAdmin = 'PRUNE_REQUIRES_ADMIN',
 	/**
 	 * Guild has disabled alerts for join raids in the configured safety alerts channel
 	 */
@@ -557,24 +580,6 @@ export enum GuildFeature {
 	 * Guild has enabled the welcome screen
 	 */
 	WelcomeScreenEnabled = 'WELCOME_SCREEN_ENABLED',
-	/**
-	 * Guild has access to set guild tags
-	 */
-	GuildTags = 'GUILD_TAGS',
-	/**
-	 * Guild is able to set gradient colors to roles
-	 */
-	EnhancedRoleColors = 'ENHANCED_ROLE_COLORS',
-	/**
-	 * Guild has access to guest invites
-	 */
-	GuestsEnabled = 'GUESTS_ENABLED',
-	/**
-	 * Guild has migrated to the new pin messages permission
-	 *
-	 * @unstable This feature is currently not documented by Discord, but has known value
-	 */
-	PinPermissionMigrationComplete = 'PIN_PERMISSION_MIGRATION_COMPLETE',
 }
 
 /**
@@ -630,7 +635,7 @@ export interface APIGuildPreview {
 	/**
 	 * The description for the guild
 	 */
-	description: string;
+	description: string | null;
 	/**
 	 * Custom guild stickers
 	 */
@@ -687,6 +692,12 @@ export interface APIBaseGuildMember {
 	 * @see {@link https://discord.com/developers/docs/resources/user#avatar-decoration-data-object}
 	 */
 	avatar_decoration_data?: APIAvatarDecorationData | null;
+	/**
+	 * The data for the member's collectibles
+	 *
+	 * @see {@link https://discord.com/developers/docs/resources/user#collectibles}
+	 */
+	collectibles?: APICollectibles | null;
 }
 
 /**
@@ -757,7 +768,8 @@ export interface APIGuildMemberUser {
  * @see {@link https://discord.com/developers/docs/resources/guild#guild-member-object}
  */
 export interface APIGuildMember
-	extends APIBaseGuildMember,
+	extends
+		APIBaseGuildMember,
 		APIBaseVoiceGuildMember,
 		APIFlaggedGuildMember,
 		APIGuildMemberAvatar,
@@ -768,6 +780,7 @@ export interface APIGuildMember
  * @see {@link https://discord.com/developers/docs/resources/guild#guild-member-object-guild-member-flags}
  */
 export enum GuildMemberFlags {
+	None = 0,
 	/**
 	 * Member has left and rejoined the guild
 	 */

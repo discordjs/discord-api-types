@@ -1,7 +1,8 @@
 import type { Permissions, Snowflake } from '../../globals';
 import type {
-	APIChannel,
 	APIConnection,
+	APIDMChannel,
+	APIGroupDMChannel,
 	APIGuildMember,
 	APIUser,
 	APIApplicationRoleConnection,
@@ -65,6 +66,17 @@ export interface RESTGetAPICurrentUserGuildsQuery {
 	 */
 	limit?: number;
 	/**
+	 * Only return guilds in this shard (`0` to `max_concurrency - 1`)
+	 *
+	 * @remarks Apps using large bot sharding must provide the `shard` param.
+	 * Valid values are `0` through `max_concurrency - 1`, where `max_concurrency` comes from the session start limit object on Get Gateway Bot.
+	 * Iterate over every shard to retrieve the full guild list. Apps that are not using large bot sharding are unaffected.
+	 *
+	 * Note that this value is different from the shard id used when connecting to the gateway.
+	 * @see {@link https://docs.discord.com/developers/resources/user#get-current-user-guilds}
+	 */
+	shard?: number;
+	/**
 	 * Include approximate member and presence counts in response
 	 *
 	 * @defaultValue `false`
@@ -92,7 +104,7 @@ export type RESTGetAPICurrentUserGuildsResult = RESTAPIPartialCurrentUserGuild[]
 /**
  * @see {@link https://discord.com/developers/docs/resources/user#leave-guild}
  */
-export type RESTDeleteAPICurrentUserGuildResult = never;
+export type RESTDeleteAPICurrentUserGuildResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/user#create-dm}
@@ -101,13 +113,32 @@ export interface RESTPostAPICurrentUserCreateDMChannelJSONBody {
 	/**
 	 * The recipient to open a DM channel with
 	 */
-	recipient_id: string;
+	recipient_id: Snowflake;
 }
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/user#create-dm}
  */
-export type RESTPostAPICurrentUserCreateDMChannelResult = APIChannel;
+export type RESTPostAPICurrentUserCreateDMChannelResult = APIDMChannel;
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/user#create-group-dm}
+ */
+export interface RESTPostAPICurrentUserCreateGroupDMChannelJSONBody {
+	/**
+	 * Access tokens of users that have granted your app the `gdm.join` scope
+	 */
+	access_tokens: string[];
+	/**
+	 * A dictionary of user ids to their respective nicknames
+	 */
+	nicks: Record<Snowflake, string>;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/user#create-group-dm}
+ */
+export type RESTPostAPICurrentUserCreateGroupDMChannelResult = APIGroupDMChannel;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/user#get-user-connections}
@@ -141,3 +172,8 @@ export interface RESTPutAPICurrentUserApplicationRoleConnectionJSONBody {
  * @see {@link https://discord.com/developers/docs/resources/user#update-user-application-role-connection}
  */
 export type RESTPutAPICurrentUserApplicationRoleConnectionResult = APIApplicationRoleConnection;
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/user#delete-current-user-application-role-connection}
+ */
+export type RESTDeleteAPICurrentUserApplicationRoleConnectionResult = undefined;

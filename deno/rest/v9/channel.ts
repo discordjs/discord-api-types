@@ -7,6 +7,7 @@ import type {
 	APIFollowedChannel,
 	APIMessage,
 	APIMessageReference,
+	APIMessageSharedClientTheme,
 	APIThreadList,
 	APIThreadMember,
 	APIUser,
@@ -22,7 +23,6 @@ import type {
 	SortOrderType,
 	ForumLayoutType,
 	ChannelFlags,
-	APIAttachment,
 	APIMessageTopLevelComponent,
 	APIMessagePin,
 	APIAnnouncementThreadChannel,
@@ -42,12 +42,78 @@ export interface RESTAPIChannelPatchOverwrite extends RESTPutAPIChannelPermissio
 export type APIChannelPatchOverwrite = RESTAPIChannelPatchOverwrite;
 
 /**
+ * A forum tag in a create channel request.
+ *
+ * @see {@link https://docs.discord.com/developers/resources/channel#forum-tag-object}
+ */
+export type RESTPostAPIGuildChannelForumTagJSONBody = _StrictPartial<Omit<APIGuildForumTag, 'id'>> &
+	Pick<APIGuildForumTag, 'name'>;
+
+/**
+ * A forum tag in an update channel request.
+ *
+ * @see {@link https://docs.discord.com/developers/resources/channel#forum-tag-object}
+ */
+export type RESTPatchAPIChannelForumTagJSONBody = _StrictPartial<APIGuildForumTag> & Pick<APIGuildForumTag, 'name'>;
+
+/**
  * @see {@link https://discord.com/developers/docs/resources/channel#get-channel}
  */
 export type RESTGetAPIChannelResult = APIChannel;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#modify-channel}
+ * @see {@link https://docs.discord.com/developers/resources/channel#get-channel-member-permissions}
+ */
+export interface RESTGetAPIChannelMemberPermissionsQuery {
+	/**
+	 * Whether to apply implicit permission masking for missing `VIEW_CHANNEL` or voice/stage `CONNECT`.
+	 * Not applied when the target member is a bot
+	 *
+	 * @see {@link https://docs.discord.com/developers/topics/permissions#implicit-permissions}
+	 * @defaultValue `true`
+	 */
+	implicit?: boolean;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/channel#get-channel-member-permissions}
+ */
+export interface RESTGetAPIChannelMemberPermissionsResult {
+	/**
+	 * The computed permissions as a stringified bitfield
+	 *
+	 * @see {@link https://docs.discord.com/developers/topics/permissions#permissions-bitwise-permission-flags}
+	 */
+	permissions: Permissions;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/channel#get-channel-role-permissions}
+ */
+export interface RESTGetAPIChannelRolePermissionsQuery {
+	/**
+	 * Whether to apply implicit permission masking for missing `VIEW_CHANNEL` or voice/stage `CONNECT`
+	 *
+	 * @see {@link https://docs.discord.com/developers/topics/permissions#implicit-permissions}
+	 * @defaultValue `true`
+	 */
+	implicit?: boolean;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/channel#get-channel-role-permissions}
+ */
+export interface RESTGetAPIChannelRolePermissionsResult {
+	/**
+	 * The computed permissions as a stringified bitfield
+	 *
+	 * @see {@link https://docs.discord.com/developers/topics/permissions#permissions-bitwise-permission-flags}
+	 */
+	permissions: Permissions;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/channel#modify-channel}
  */
 export interface RESTPatchAPIChannelJSONBody {
 	/**
@@ -56,7 +122,12 @@ export interface RESTPatchAPIChannelJSONBody {
 	 * Channel types: all
 	 */
 	name?: string | undefined;
-
+	/**
+	 * Base64 encoded icon
+	 *
+	 * Channel types: groupDM
+	 */
+	icon?: string | undefined;
 	/**
 	 * The type of channel; only conversion between `text` and `news`
 	 * is supported and only in guilds with the "NEWS" feature
@@ -79,27 +150,30 @@ export interface RESTPatchAPIChannelJSONBody {
 	/**
 	 * Whether the channel is nsfw
 	 *
-	 * Channel types: text, voice, news, forum, media
+	 * Channel types: text, voice, news, stage, forum, media
 	 */
 	nsfw?: boolean | null | undefined;
 	/**
 	 * Amount of seconds a user has to wait before sending another message (0-21600);
-	 * bots, as well as users with the permission `MANAGE_MESSAGES` or `MANAGE_CHANNELS`,
-	 * are unaffected
+	 * bots, as well as users with the permission `BYPASS_SLOWMODE`, are unaffected
 	 *
-	 * Channel types: text, newsThread, publicThread, privateThread, forum, media
+	 * Channel types: text, voice, stage, newsThread, publicThread, privateThread, forum, media
 	 */
 	rate_limit_per_user?: number | null | undefined;
 	/**
-	 * The bitrate (in bits) of the voice channel; 8000 to 96000 (128000 for VIP servers)
+	 * The bitrate (in bits per second) of the voice or stage channel; min 8000
 	 *
-	 * Channel types: voice
+	 * For voice channels, normal servers can set bitrate up to 96000, servers with Boost level 1 can set up to 128000,
+	 * servers with Boost level 2 can set up to 256000, and servers with Boost level 3 or the `VIP_REGIONS` guild feature
+	 * can set up to 384000. For stage channels, bitrate can be set up to 64000.
+	 *
+	 * Channel types: voice, stage
 	 */
 	bitrate?: number | null | undefined;
 	/**
-	 * The user limit of the voice channel; 0 refers to no limit, 1 to 99 refers to a user limit
+	 * The user limit of the voice or stage channel, max 99 for voice channels and 10,000 for stage channels (0 refers to no limit)
 	 *
-	 * Channel types: voice
+	 * Channel types: voice, stage
 	 */
 	user_limit?: number | null | undefined;
 	/**
@@ -149,7 +223,7 @@ export interface RESTPatchAPIChannelJSONBody {
 	 *
 	 * Channel types: text, news, forum, media
 	 */
-	default_auto_archive_duration?: ThreadAutoArchiveDuration | undefined;
+	default_auto_archive_duration?: ThreadAutoArchiveDuration | null | undefined;
 	/**
 	 * Channel flags combined as a bit field.
 	 */
@@ -159,7 +233,7 @@ export interface RESTPatchAPIChannelJSONBody {
 	 *
 	 * Channel types: forum, media
 	 */
-	available_tags?: (Partial<APIGuildForumTag> & Pick<APIGuildForumTag, 'name'>)[] | undefined;
+	available_tags?: RESTPatchAPIChannelForumTagJSONBody[] | undefined;
 	/**
 	 * Whether non-moderators can add other non-moderators to the thread
 	 *
@@ -171,7 +245,7 @@ export interface RESTPatchAPIChannelJSONBody {
 	 *
 	 * Channel types: forum, media
 	 */
-	default_reaction_emoji?: APIGuildForumDefaultReactionEmoji | undefined;
+	default_reaction_emoji?: APIGuildForumDefaultReactionEmoji | null | undefined;
 	/**
 	 * The initial `rate_limit_per_user` to set on newly created threads in a channel.
 	 * This field is copied to the thread at creation time and does not live update
@@ -205,12 +279,12 @@ export interface RESTPatchAPIChannelJSONBody {
 export type RESTPatchAPIChannelResult = APIChannel;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#deleteclose-channel}
+ * @see {@link https://discord.com/developers/docs/resources/channel#delete/close-channel}
  */
 export type RESTDeleteAPIChannelResult = APIChannel;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#get-channel-messages}
+ * @see {@link https://discord.com/developers/docs/resources/message#get-channel-messages}
  */
 export interface RESTGetAPIChannelMessagesQuery {
 	/**
@@ -234,17 +308,17 @@ export interface RESTGetAPIChannelMessagesQuery {
 }
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#get-channel-messages}
+ * @see {@link https://discord.com/developers/docs/resources/message#get-channel-messages}
  */
 export type RESTGetAPIChannelMessagesResult = APIMessage[];
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#get-channel-message}
+ * @see {@link https://discord.com/developers/docs/resources/message#get-channel-message}
  */
 export type RESTGetAPIChannelMessageResult = APIMessage;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#message-reference-object-message-reference-structure}
+ * @see {@link https://discord.com/developers/docs/resources/message#message-reference-structure}
  */
 export type RESTAPIMessageReference = _AddUndefinedToPossiblyUndefinedPropertiesOfInterface<
 	Required<Pick<APIMessageReference, 'message_id'>>
@@ -264,19 +338,45 @@ export type RESTAPIMessageReference = _AddUndefinedToPossiblyUndefinedProperties
 export type APIMessageReferenceSend = RESTAPIMessageReference;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/message#attachment-object-attachment-structure}
+ * This structure is used in Message Create and Edit requests to set which attachments are in the message and provide their metadata.
+ *
+ * When editing, you must provide the `id` of each file to keep, and you can optionally update the `description` and `is_spoiler` fields of existing attachments.
+ *
+ * @see {@link https://docs.discord.com/developers/resources/message#attachment-object-attachment-request-structure}
  */
-export type RESTAPIAttachment = Partial<
-	Pick<APIAttachment, 'description' | 'duration_secs' | 'filename' | 'title' | 'waveform'>
-> & {
+export interface RESTAPIAttachment {
 	/**
-	 * Attachment id or a number that matches `n` in `files[n]`
+	 * Attachment id, for new attachments this must match the `n` in `files[n]`
 	 */
 	id: Snowflake | number;
-};
+	/**
+	 * Name of file attached
+	 */
+	filename?: string | undefined;
+	/**
+	 * The title of the file
+	 */
+	title?: string | undefined;
+	/**
+	 * Description (alt text) for the file (max 1024 characters)
+	 */
+	description?: string | undefined;
+	/**
+	 * The duration of the audio or video file (required for voice messages)
+	 */
+	duration_secs?: number | undefined;
+	/**
+	 * Base64 encoded bytearray representing a sampled waveform (required for voice messages)
+	 */
+	waveform?: string | undefined;
+	/**
+	 * Whether the attachment should be marked as a spoiler and blurred until clicked, this sets the `IS_SPOILER` attachment flag
+	 */
+	is_spoiler?: boolean | undefined;
+}
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#create-message}
+ * @see {@link https://discord.com/developers/docs/resources/message#create-message}
  */
 export interface RESTPostAPIChannelMessageJSONBody {
 	/**
@@ -294,26 +394,26 @@ export interface RESTPostAPIChannelMessageJSONBody {
 	/**
 	 * Embedded `rich` content (up to 6000 characters)
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/channel#embed-object}
+	 * @see {@link https://discord.com/developers/docs/resources/message#embed-object}
 	 */
 	embeds?: APIEmbed[] | undefined;
 	/**
 	 * Embedded `rich` content
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/channel#embed-object}
+	 * @see {@link https://discord.com/developers/docs/resources/message#embed-object}
 	 * @deprecated Use {@link RESTPostAPIChannelMessageJSONBody.embeds} instead
 	 */
 	embed?: APIEmbed | undefined;
 	/**
 	 * Allowed mentions for a message
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/channel#allowed-mentions-object}
+	 * @see {@link https://discord.com/developers/docs/resources/message#allowed-mentions-object}
 	 */
 	allowed_mentions?: APIAllowedMentions | undefined;
 	/**
 	 * Include to make your message a reply or a forward
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/channel#message-reference-object-message-reference-structure}
+	 * @see {@link https://discord.com/developers/docs/resources/message#message-reference-structure}
 	 */
 	message_reference?: RESTAPIMessageReference | undefined;
 	/**
@@ -329,7 +429,9 @@ export interface RESTPostAPIChannelMessageJSONBody {
 	 */
 	sticker_ids?: [Snowflake, Snowflake, Snowflake] | [Snowflake, Snowflake] | [Snowflake] | undefined;
 	/**
-	 * Attachment objects with filename and description
+	 * Metadata for the attachments. See Uploading Files
+	 *
+	 * @see {@link https://docs.discord.com/developers/reference#uploading-files}
 	 */
 	attachments?: RESTAPIAttachment[] | undefined;
 	/**
@@ -345,10 +447,14 @@ export interface RESTPostAPIChannelMessageJSONBody {
 	 * A poll!
 	 */
 	poll?: RESTAPIPoll | undefined;
+	/**
+	 * The custom client-side theme to share via the message
+	 */
+	shared_client_theme?: APIMessageSharedClientTheme | undefined;
 }
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#create-message}
+ * @see {@link https://discord.com/developers/docs/resources/message#create-message}
  */
 export type RESTPostAPIChannelMessageFormDataBody =
 	| (Record<`files[${bigint}]`, unknown> & {
@@ -360,24 +466,24 @@ export type RESTPostAPIChannelMessageFormDataBody =
 	| (Record<`files[${bigint}]`, unknown> & RESTPostAPIChannelMessageJSONBody);
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#create-message}
+ * @see {@link https://discord.com/developers/docs/resources/message#create-message}
  */
 export type RESTPostAPIChannelMessageResult = APIMessage;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#crosspost-message}
+ * @see {@link https://discord.com/developers/docs/resources/message#crosspost-message}
  */
 export type RESTPostAPIChannelMessageCrosspostResult = APIMessage;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#create-reaction}
+ * @see {@link https://discord.com/developers/docs/resources/message#create-reaction}
  */
-export type RESTPutAPIChannelMessageReactionResult = never;
+export type RESTPutAPIChannelMessageReactionResult = undefined;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#delete-own-reaction}
+ * @see {@link https://discord.com/developers/docs/resources/message#delete-own-reaction}
  */
-export type RESTDeleteAPIChannelMessageOwnReactionResult = never;
+export type RESTDeleteAPIChannelMessageOwnReactionResult = undefined;
 
 /**
  * @deprecated Use {@link RESTDeleteAPIChannelMessageOwnReactionResult} instead
@@ -385,12 +491,12 @@ export type RESTDeleteAPIChannelMessageOwnReactionResult = never;
 export type RESTDeleteAPIChannelMessageOwnReaction = RESTDeleteAPIChannelMessageOwnReactionResult;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#delete-user-reaction}
+ * @see {@link https://discord.com/developers/docs/resources/message#delete-user-reaction}
  */
-export type RESTDeleteAPIChannelMessageUserReactionResult = never;
+export type RESTDeleteAPIChannelMessageUserReactionResult = undefined;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#get-reactions}
+ * @see {@link https://discord.com/developers/docs/resources/message#get-reactions}
  */
 export interface RESTGetAPIChannelMessageReactionUsersQuery {
 	/**
@@ -410,30 +516,36 @@ export interface RESTGetAPIChannelMessageReactionUsersQuery {
 }
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#get-reactions-reaction-types}
+ * @see {@link https://discord.com/developers/docs/resources/message#get-reactions-reaction-types}
  */
 export enum ReactionType {
 	Normal,
-	Super,
+	Burst,
+	// eslint-disable @typescript-eslint/no-duplicate-enum-values
+	/**
+	 * @deprecated Use {@link ReactionType.Burst} instead
+	 */
+	Super = Burst,
+	// eslint-enable @typescript-eslint/no-duplicate-enum-values
 }
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#get-reactions}
+ * @see {@link https://discord.com/developers/docs/resources/message#get-reactions}
  */
 export type RESTGetAPIChannelMessageReactionUsersResult = APIUser[];
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#delete-all-reactions}
+ * @see {@link https://discord.com/developers/docs/resources/message#delete-all-reactions}
  */
-export type RESTDeleteAPIChannelAllMessageReactionsResult = never;
+export type RESTDeleteAPIChannelAllMessageReactionsResult = undefined;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#delete-all-reactions-for-emoji}
+ * @see {@link https://discord.com/developers/docs/resources/message#delete-all-reactions-for-emoji}
  */
-export type RESTDeleteAPIChannelMessageReactionResult = never;
+export type RESTDeleteAPIChannelMessageReactionResult = undefined;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#edit-message}
+ * @see {@link https://discord.com/developers/docs/resources/message#edit-message}
  */
 export interface RESTPatchAPIChannelMessageJSONBody {
 	/**
@@ -443,37 +555,42 @@ export interface RESTPatchAPIChannelMessageJSONBody {
 	/**
 	 * Embedded `rich` content (up to 6000 characters)
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/channel#embed-object}
+	 * @see {@link https://discord.com/developers/docs/resources/message#embed-object}
 	 */
 	embeds?: APIEmbed[] | null | undefined;
 	/**
 	 * Embedded `rich` content
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/channel#embed-object}
+	 * @see {@link https://discord.com/developers/docs/resources/message#embed-object}
 	 * @deprecated Use {@link RESTPatchAPIChannelMessageJSONBody.embeds} instead
 	 */
 	embed?: APIEmbed | null | undefined;
 	/**
-	 * Edit the flags of a message (only `SUPPRESS_EMBEDS` can currently be set/unset)
+	 * Edit the flags of a message (`SUPPRESS_EMBEDS` and `IS_COMPONENTS_V2` only)
+	 *
+	 * The `SUPPRESS_EMBEDS` flag can be both set and unset, while the `IS_COMPONENTS_V2` flag can only be set.
+	 * When the `IS_COMPONENTS_V2` flag is set, any of the used `content`, `embeds`, `sticker_ids`, or `poll` fields
+	 * must have their values reset to empty. For `content` and `poll` this is `null`. For `embeds` and `sticker_ids` this is `[]`
 	 *
 	 * When specifying flags, ensure to include all previously set flags/bits
 	 * in addition to ones that you are modifying
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/channel#message-object-message-flags}
+	 * @see {@link https://discord.com/developers/docs/resources/message#message-object-message-flags}
 	 */
 	flags?: MessageFlags | null | undefined;
 	/**
 	 * Allowed mentions for the message
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/channel#allowed-mentions-object}
+	 * @see {@link https://discord.com/developers/docs/resources/message#allowed-mentions-object}
 	 */
 	allowed_mentions?: APIAllowedMentions | null | undefined;
 	/**
-	 * Attached files to keep
+	 * Attached files to keep and their metadata. See Uploading Files
 	 *
 	 * Starting with API v10, the `attachments` array must contain all attachments that should be present after edit, including **retained and new** attachments provided in the request body.
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/message#attachment-object-attachment-structure}
+	 * @see {@link https://docs.discord.com/developers/reference#uploading-files}
+	 * @see {@link https://docs.discord.com/developers/resources/message#attachment-object-attachment-request-structure}
 	 */
 	attachments?: RESTAPIAttachment[] | undefined;
 	/**
@@ -485,7 +602,7 @@ export interface RESTPatchAPIChannelMessageJSONBody {
 }
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#edit-message}
+ * @see {@link https://discord.com/developers/docs/resources/message#edit-message}
  */
 export type RESTPatchAPIChannelMessageFormDataBody =
 	| (Record<`files[${bigint}]`, unknown> & {
@@ -497,17 +614,17 @@ export type RESTPatchAPIChannelMessageFormDataBody =
 	| (Record<`files[${bigint}]`, unknown> & RESTPatchAPIChannelMessageJSONBody);
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#edit-message}
+ * @see {@link https://discord.com/developers/docs/resources/message#edit-message}
  */
 export type RESTPatchAPIChannelMessageResult = APIMessage;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#delete-message}
+ * @see {@link https://discord.com/developers/docs/resources/message#delete-message}
  */
-export type RESTDeleteAPIChannelMessageResult = never;
+export type RESTDeleteAPIChannelMessageResult = undefined;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#bulk-delete-messages}
+ * @see {@link https://discord.com/developers/docs/resources/message#bulk-delete-messages}
  */
 export interface RESTPostAPIChannelMessagesBulkDeleteJSONBody {
 	/**
@@ -517,9 +634,9 @@ export interface RESTPostAPIChannelMessagesBulkDeleteJSONBody {
 }
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#bulk-delete-messages}
+ * @see {@link https://discord.com/developers/docs/resources/message#bulk-delete-messages}
  */
-export type RESTPostAPIChannelMessagesBulkDeleteResult = never;
+export type RESTPostAPIChannelMessagesBulkDeleteResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#edit-channel-permissions}
@@ -548,7 +665,7 @@ export interface RESTPutAPIChannelPermissionJSONBody {
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#edit-channel-permissions}
  */
-export type RESTPutAPIChannelPermissionResult = never;
+export type RESTPutAPIChannelPermissionResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#get-channel-invites}
@@ -602,7 +719,50 @@ export interface RESTPostAPIChannelInviteJSONBody {
 	 * - The application must have the `EMBEDDED` flag
 	 */
 	target_application_id?: Snowflake | undefined;
+	/**
+	 * An array of IDs of all users able to see and accept this invite. Max of 1000 IDs
+	 * - Mutually exclusive with `target_users_file`, only one can be sent at a time.
+	 */
+	target_user_ids?: Snowflake[] | undefined;
+	/**
+	 * The role ID(s) for roles in the guild given to the users that accept this invite
+	 * - Requires the {@link PermissionFlagsBits.ManageRoles} permission
+	 * - Cannot assign roles with higher permissions than the sender
+	 */
+	role_ids?: Snowflake[] | undefined;
 }
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/channel#create-channel-invite}
+ */
+export type RESTPostAPIChannelInviteFormDataBody = (
+	| {
+			/**
+			 * A csv file with a single column of user IDs for all the users able to accept this invite
+			 * - Requires `multipart/form-data` as the content type with other parameters as form fields in the multipart body.
+			 * Uploading a file with invalid user IDs will result in a 400 with the invalid IDs described. Duplicate user IDs in the file will be ignored.
+			 */
+			target_users_file?: unknown;
+			target_user_ids?: never;
+	  }
+	| {
+			/**
+			 * An array of IDs of all users able to see and accept this invite. Max of 1000 IDs
+			 * - Mutually exclusive with `target_users_file`, only one can be sent at a time.
+			 */
+			target_user_ids?: Snowflake[] | undefined;
+			target_users_file?: never;
+	  }
+) &
+	(
+		| RESTPostAPIChannelInviteJSONBody
+		| {
+				/**
+				 * JSON stringified invite data
+				 */
+				payload_json?: string | undefined;
+		  }
+	);
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#create-channel-invite}
@@ -612,10 +772,10 @@ export type RESTPostAPIChannelInviteResult = APIExtendedInvite;
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#delete-channel-permission}
  */
-export type RESTDeleteAPIChannelPermissionResult = never;
+export type RESTDeleteAPIChannelPermissionResult = undefined;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#follow-news-channel}
+ * @see {@link https://discord.com/developers/docs/resources/channel#follow-announcement-channel}
  */
 export interface RESTPostAPIChannelFollowersJSONBody {
 	/**
@@ -625,14 +785,14 @@ export interface RESTPostAPIChannelFollowersJSONBody {
 }
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#follow-news-channel}
+ * @see {@link https://discord.com/developers/docs/resources/channel#follow-announcement-channel}
  */
 export type RESTPostAPIChannelFollowersResult = APIFollowedChannel;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#trigger-typing-indicator}
  */
-export type RESTPostAPIChannelTypingResult = never;
+export type RESTPostAPIChannelTypingResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/message#get-channel-pins}
@@ -667,12 +827,12 @@ export interface RESTGetAPIChannelMessagesPinsResult {
 /**
  * @see {@link https://discord.com/developers/docs/resources/message#pin-message}
  */
-export type RESTPutAPIChannelMessagesPinResult = never;
+export type RESTPutAPIChannelMessagesPinResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/message#unpin-message}
  */
-export type RESTDeleteAPIChannelMessagesPinResult = never;
+export type RESTDeleteAPIChannelMessagesPinResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/message#get-pinned-messages-deprecated}
@@ -684,12 +844,12 @@ export type RESTGetAPIChannelPinsResult = APIMessage[];
  * @see {@link https://discord.com/developers/docs/resources/message#pin-message-deprecated}
  * @deprecated
  */
-export type RESTPutAPIChannelPinResult = never;
+export type RESTPutAPIChannelPinResult = undefined;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#unpin-message}
+ * @see {@link https://discord.com/developers/docs/resources/message#unpin-message}
  */
-export type RESTDeleteAPIChannelPinResult = never;
+export type RESTDeleteAPIChannelPinResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#group-dm-add-recipient}
@@ -730,8 +890,16 @@ export interface RESTPostAPIChannelMessagesThreadsJSONBody {
 	/**
 	 * Amount of seconds a user has to wait before sending another message (0-21600)
 	 */
-	rate_limit_per_user?: number | undefined;
+	rate_limit_per_user?: number | null | undefined;
 }
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/channel#start-thread-in-forum-or-media-channel-forum-and-media-thread-message-params-object}
+ */
+export type RESTAPIForumThreadMessageParams = Pick<
+	RESTPostAPIChannelMessageJSONBody,
+	'allowed_mentions' | 'attachments' | 'components' | 'content' | 'embeds' | 'flags' | 'sticker_ids'
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#start-thread-in-forum-or-media-channel}
@@ -740,7 +908,7 @@ export type RESTPostAPIGuildForumThreadsJSONBody = RESTPostAPIChannelMessagesThr
 	/**
 	 * The initial message of the thread
 	 */
-	message: RESTPostAPIChannelMessageJSONBody;
+	message: RESTAPIForumThreadMessageParams;
 	/**
 	 * The IDs of the set of tags to apply to the thread; limited to 5
 	 */
@@ -750,17 +918,41 @@ export type RESTPostAPIGuildForumThreadsJSONBody = RESTPostAPIChannelMessagesThr
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#start-thread-in-forum-or-media-channel}
  */
-export type RESTPostAPIGuildForumThreadsFormDataBody = RESTPostAPIChannelMessagesThreadsJSONBody & {
+export type RESTPostAPIGuildForumThreadsFormDataBody =
+	| (Record<`files[${bigint}]`, unknown> &
+			RESTPostAPIChannelMessagesThreadsJSONBody & {
+				/**
+				 * The initial message of the thread, as a JSON stringified {@link RESTAPIForumThreadMessageParams}
+				 *
+				 * @see {@link https://docs.discord.com/developers/resources/channel#start-thread-in-forum-or-media-channel-forum-and-media-thread-message-params-object}
+				 */
+				message: string;
+				/**
+				 * The IDs of the set of tags to apply to the thread; limited to 5
+				 */
+				applied_tags?: Snowflake[] | undefined;
+			})
+	| (Record<`files[${bigint}]`, unknown> & {
+			/**
+			 * JSON stringified thread body
+			 */
+			payload_json?: string | undefined;
+	  });
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/channel#start-thread-in-forum-or-media-channel}
+ */
+export interface RESTPostAPIGuildForumThreadsResult extends APIPublicThreadChannel {
 	/**
-	 * The initial message of the thread
+	 * The message that was created with the thread
 	 */
-	message: string;
-};
+	message: APIMessage;
+}
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#start-thread-from-message}
  */
-export type RESTPostAPIChannelMessagesThreadsResult = APIChannel;
+export type RESTPostAPIChannelMessagesThreadsResult = APIAnnouncementThreadChannel | APIPublicThreadChannel;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#start-thread-without-message}
@@ -784,19 +976,17 @@ export interface RESTPostAPIChannelThreadsJSONBody extends RESTPostAPIChannelMes
  * @see {@link https://discord.com/developers/docs/resources/channel#start-thread-without-message}
  */
 export type RESTPostAPIChannelThreadsResult =
-	| APIAnnouncementThreadChannel
-	| APIPrivateThreadChannel
-	| APIPublicThreadChannel;
+	APIAnnouncementThreadChannel | APIPrivateThreadChannel | APIPublicThreadChannel;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#join-thread}
  */
-export type RESTPutAPIChannelThreadMembersResult = never;
+export type RESTPutAPIChannelThreadMembersResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#leave-thread}
  */
-export type RESTDeleteAPIChannelThreadMembersResult = never;
+export type RESTDeleteAPIChannelThreadMembersResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/channel#get-thread-member}
@@ -845,6 +1035,7 @@ export interface RESTGetAPIChannelThreadsArchivedQuery {
 	/**
 	 * Get threads before this id or ISO8601 timestamp
 	 */
+	// eslint-disable-next-line @typescript-eslint/no-duplicate-type-constituents
 	before?: Snowflake | string;
 	/**
 	 * Max number of thread to return
@@ -863,7 +1054,7 @@ export type RESTGetAPIChannelThreadsArchivedPublicResult = RESTGetAPIChannelUser
 export type RESTGetAPIChannelThreadsArchivedPrivateResult = RESTGetAPIChannelUsersThreadsArchivedResult;
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/channel#list-active-threads}
+ * @see {@link https://discord.com/developers/docs/resources/guild#list-active-guild-threads}
  * @deprecated Removed in API v10, use {@link https://discord.com/developers/docs/resources/guild#list-active-guild-threads | List Active Guild Threads} instead.
  */
 export type RESTGetAPIChannelThreadsResult = APIThreadList;
@@ -872,3 +1063,18 @@ export type RESTGetAPIChannelThreadsResult = APIThreadList;
  * @see {@link https://discord.com/developers/docs/resources/channel#list-joined-private-archived-threads}
  */
 export type RESTGetAPIChannelUsersThreadsArchivedResult = APIThreadList;
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/channel#set-voice-channel-status}
+ */
+export interface RESTPutAPIChannelVoiceStatusJSONBody {
+	/**
+	 * New voice channel status (up to 500 characters)
+	 */
+	status: string | null;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/channel#set-voice-channel-status}
+ */
+export type RESTPutAPIChannelVoiceStatusResult = undefined;

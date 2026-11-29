@@ -60,6 +60,10 @@ export enum RESTJSONErrorCodes {
 
 	UnknownSound = 10_097,
 
+	UnknownInviteTargetUsersJob = 10_124,
+
+	UnknownInviteTargetUsers = 10_129,
+
 	BotsCannotUseThisEndpoint = 20_001,
 	OnlyBotsCanUseThisEndpoint,
 
@@ -67,7 +71,8 @@ export enum RESTJSONErrorCodes {
 
 	NotAuthorizedToPerformThisActionOnThisApplication = 20_012,
 
-	ActionCannotBePerformedDueToSlowmodeRateLimit = 20_016,
+	ThisActionRequiresAPremiumSubscription = 20_015,
+	ActionCannotBePerformedDueToSlowmodeRateLimit,
 	TheMazeIsntMeantForYou,
 	OnlyTheOwnerOfThisAccountCanPerformThisAction,
 
@@ -75,8 +80,16 @@ export enum RESTJSONErrorCodes {
 
 	UnderMinimumAge = 20_024,
 
-	ChannelSendRateLimit = 20_028,
-	ServerSendRateLimit,
+	ChannelWriteRateLimit = 20_028,
+	/**
+	 * @deprecated Use {@link RESTJSONErrorCodes.ChannelWriteRateLimit} instead
+	 */
+	ChannelSendRateLimit = ChannelWriteRateLimit,
+	ServerWriteRateLimit = 20_029,
+	/**
+	 * @deprecated Use {@link RESTJSONErrorCodes.ServerWriteRateLimit} instead
+	 */
+	ServerSendRateLimit = ServerWriteRateLimit,
 
 	StageTopicServerNameServerDescriptionOrChannelNamesContainDisallowedWords = 20_031,
 
@@ -132,6 +145,8 @@ export enum RESTJSONErrorCodes {
 	MaximumNumberOfChannelPermissionOverwritesReached = 30_060,
 	TheChannelsForThisGuildAreTooLarge,
 
+	TargetUsersLimitForThisGuildReached = 30_084,
+
 	Unauthorized = 40_001,
 	VerifyYourAccount,
 	OpeningDirectMessagesTooFast,
@@ -139,6 +154,8 @@ export enum RESTJSONErrorCodes {
 	RequestEntityTooLarge,
 	FeatureTemporarilyDisabledServerSide,
 	UserBannedFromThisGuild,
+
+	OnlyOneChannelCanHaveAParentIdModifiedAtATime = 40_009,
 
 	ConnectionHasBeenRevoked = 40_012,
 
@@ -165,6 +182,9 @@ export enum RESTJSONErrorCodes {
 
 	ThisInteractionHasHitTheMaximumNumberOfFollowUpMessages = 40_094,
 
+	TargetUsersAreAlreadyBeingProcessedForThisInvite = 40_114,
+	TargetUsersFileHasNotBeenProcessed,
+
 	CloudflareIsBlockingYourRequest = 40_333,
 
 	MissingAccess = 50_001,
@@ -173,6 +193,9 @@ export enum RESTJSONErrorCodes {
 	GuildWidgetDisabled,
 	CannotEditMessageAuthoredByAnotherUser,
 	CannotSendAnEmptyMessage,
+	/**
+	 * @see {@link RESTJSONErrorCodes.CannotSendMessagesToThisUserDueToHavingNoMutualGuilds} for a similar error code
+	 */
 	CannotSendMessagesToThisUser,
 	CannotSendMessagesInNonTextChannel,
 	ChannelVerificationLevelTooHighForYouToGainAccess,
@@ -246,7 +269,11 @@ export enum RESTJSONErrorCodes {
 	OwnerCannotBePendingMember = 50_131,
 	OwnershipCannotBeMovedToABotUser,
 
-	FailedToResizeAssetBelowTheMinimumSize = 50_138,
+	FailedToResizeAssetBelowTheMaximumSize = 50_138,
+	/**
+	 * @deprecated This name is incorrect. Use {@link RESTJSONErrorCodes.FailedToResizeAssetBelowTheMaximumSize} instead
+	 */
+	FailedToResizeAssetBelowTheMinimumSize = FailedToResizeAssetBelowTheMaximumSize,
 
 	CannotMixSubscriptionAndNonSubscriptionRolesForAnEmoji = 50_144,
 	CannotConvertBetweenPremiumEmojiAndNormalEmoji,
@@ -260,11 +287,20 @@ export enum RESTJSONErrorCodes {
 	VoiceMessagesCannotBeEdited,
 	CannotDeleteGuildSubscriptionIntegration,
 
+	CannotSendVoiceEffectWhenUserIsServerMutedDeafenedOrSuppressed = 50_167,
+
 	YouCannotSendVoiceMessagesInThisChannel = 50_173,
 
 	TheUserAccountMustFirstBeVerified = 50_178,
 
 	ProvidedFileDoesNotHaveAValidDuration = 50_192,
+
+	InviteIsExpired = 50_270,
+
+	/**
+	 * @see {@link RESTJSONErrorCodes.CannotSendMessagesToThisUser} for a similar error code
+	 */
+	CannotSendMessagesToThisUserDueToHavingNoMutualGuilds = 50_278,
 
 	YouDoNotHavePermissionToSendThisSticker = 50_600,
 
@@ -275,7 +311,8 @@ export enum RESTJSONErrorCodes {
 	ReactionWasBlocked = 90_001,
 	UserCannotUseBurstReactions,
 
-	ApplicationNotYetAvailable = 110_001,
+	IndexNotYetAvailable = 110_000,
+	ApplicationNotYetAvailable,
 
 	APIResourceOverloaded = 130_000,
 
@@ -287,6 +324,11 @@ export enum RESTJSONErrorCodes {
 	ThreadLocked,
 	MaximumActiveThreads,
 	MaximumActiveAnnouncementThreads,
+
+	CannotReferenceAMessageWithoutPermissionToReadMessageHistory = 160_009,
+	NSFWChannelMessageReferenceNotAllowed,
+
+	CannotForwardMessageWithUnreadableContent = 160_014,
 
 	InvalidJSONForUploadedLottieFile = 170_001,
 	UploadedLottiesCannotContainRasterizedImages,
@@ -309,6 +351,7 @@ export enum RESTJSONErrorCodes {
 	WebhookServicesCannotBeUsedInForumChannels,
 
 	MessageBlockedByHarmfulLinksFilter = 240_000,
+	AccessToJoiningNewServersHasBeenLimitedForTheUser = 340_015,
 
 	CannotEnableOnboardingRequirementsAreNotMet = 350_000,
 	CannotUpdateOnboardingWhileBelowRequirements,
@@ -324,7 +367,27 @@ export enum RESTJSONErrorCodes {
 	CannotUseAnEmojiIncludedWithThePoll,
 
 	CannotExpireANonPollMessage = 520_006,
+
+	ProvisionalAccountsPermissionNotGranted = 530_000,
+	IdTokenJWTExpired,
+	IdTokenJWTIssuerMismatch,
+	IdTokenJWTAudienceMismatch,
+	IdTokenJWTIssuedTooLongAgo,
+
+	FailedToGenerateUniqueUsername = 530_006,
+	InvalidClientSecret,
 }
+
+/**
+ * JSON Error Codes that represent "Cannot send messages to this user".
+ * Discord uses two different error codes for this error:
+ * - {@link RESTJSONErrorCodes.CannotSendMessagesToThisUser} (50_007)
+ * - {@link RESTJSONErrorCodes.CannotSendMessagesToThisUserDueToHavingNoMutualGuilds} (50_278)
+ */
+export const CannotSendMessagesToThisUserErrorCodes = [
+	RESTJSONErrorCodes.CannotSendMessagesToThisUser,
+	RESTJSONErrorCodes.CannotSendMessagesToThisUserDueToHavingNoMutualGuilds,
+] as const;
 
 /**
  * @see {@link https://discord.com/developers/docs/reference#locales}

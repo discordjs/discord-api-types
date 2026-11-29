@@ -9,8 +9,11 @@ import type {
 	APIUser,
 	APIVoiceState,
 	ChannelType,
+	EntitlementType,
 	GatewayActivity,
+	MessageActivityType,
 	OAuth2Scopes,
+	PresenceUpdateReceiveStatus,
 	Snowflake,
 } from '../v10.ts';
 import type {
@@ -281,9 +284,41 @@ export interface RPCAuthorizeArgs {
 	 */
 	client_id: Snowflake;
 	/**
-	 * Scopes to authorize
+	 * Scopes to authorize, as a space-separated string or an array
+	 *
+	 * @remarks If neither `scope` nor `scopes` is set, no scopes are requested.
 	 */
-	scopes: OAuth2Scopes[];
+	scope?: OAuth2Scopes[] | string | null;
+	/**
+	 * Legacy alias for `scope`; takes precedence over `scope` if both are set
+	 */
+	scopes?: OAuth2Scopes[] | string | null;
+	/**
+	 * OAuth2 response type; defaults to `code` (`token` is not supported)
+	 */
+	response_type?: string | null;
+	/**
+	 * PKCE code challenge
+	 */
+	code_challenge?: string | null;
+	/**
+	 * PKCE code challenge method
+	 */
+	code_challenge_method?: string | null;
+	/**
+	 * OAuth2 state value
+	 *
+	 * @see {@link https://docs.discord.com/developers/topics/oauth2#state-and-security}
+	 */
+	state?: string | null;
+	/**
+	 * How to handle existing authorizations
+	 */
+	prompt?: 'consent' | 'none' | null;
+	/**
+	 * Nonce to include in the authorization request
+	 */
+	nonce?: string | null;
 	/**
 	 * 	username to create a guest account with if the user does not have Discord
 	 */
@@ -637,7 +672,31 @@ export type RPCSetVoiceSettingsResultData = RPCGetVoiceSettingsResultData;
  * @see {@link https://discord.com/developers/docs/topics/rpc#setvoicesettings-set-voice-settings-argument-and-response-structure}
  * @remarks Discord only supports a single modifier of voice settings at a time over RPC. If an app changes voice settings, it will lock voice settings so that other apps connected simultaneously lose the ability to change voice settings. Settings reset to what they were before being changed after the controlling app disconnects. When an app that has previously set voice settings connects, the client will swap to that app's configured voice settings and lock voice settings again.
  */
-export type RPCSetVoiceSettingsArgs = RPCGetVoiceSettingsResultData;
+export interface RPCSetVoiceSettingsArgs extends Partial<
+	Pick<
+		RPCGetVoiceSettingsResultData,
+		| 'automatic_gain_control'
+		| 'deaf'
+		| 'echo_cancellation'
+		| 'mute'
+		| 'noise_suppression'
+		| 'qos'
+		| 'silence_warning'
+	>
+> {
+	/**
+	 * Input settings
+	 */
+	input?: Partial<RPCVoiceSettingsInput>;
+	/**
+	 * Output settings
+	 */
+	output?: Partial<RPCVoiceSettingsOutput>;
+	/**
+	 * Voice mode settings
+	 */
+	mode?: Partial<RPCVoiceSettingsMode>;
+}
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/rpc#subscribe-subscribe-response-structure}
@@ -1204,7 +1263,10 @@ export enum RPCEvents {
 	OverlayUpdate = 'OVERLAY_UPDATE',
 	Ready = 'READY',
 	/**
-	 * @unstable
+	 * This event requires the `relationships_read` {@link https://docs.discord.com/developers/topics/oauth2#shared-resources-oauth2-scopes | OAuth2 scope}.
+	 * When a relationship is removed, `type` will be `0` (`NONE`).
+	 *
+	 * @see {@link https://docs.discord.com/developers/topics/rpc#relationshipupdate}
 	 */
 	RelationshipUpdate = 'RELATIONSHIP_UPDATE',
 	SpeakingStart = 'SPEAKING_START',
@@ -1233,42 +1295,42 @@ export enum RPCEvents {
 /**
  * @unstable
  */
-export type RPCSubscribeActivityInviteArgs = Record<string, never>;
+export type RPCSubscribeActivityInviteArgs = Record<string, unknown>;
 
-export type RPCSubscribeActivityJoinArgs = Record<string, never>;
+export type RPCSubscribeActivityJoinArgs = Record<string, unknown>;
 
-export type RPCSubscribeActivityJoinRequestArgs = Record<string, never>;
+export type RPCSubscribeActivityJoinRequestArgs = Record<string, unknown>;
 
-export type RPCSubscribeActivitySpectateArgs = Record<string, never>;
+export type RPCSubscribeActivitySpectateArgs = Record<string, unknown>;
 
-export type RPCSubscribeChannelCreateArgs = Record<string, never>;
-
-/**
- * @unstable
- */
-export type RPCSubscribeCurrentUserUpdateArgs = Record<string, never>;
+export type RPCSubscribeChannelCreateArgs = Record<string, unknown>;
 
 /**
  * @unstable
  */
-export type RPCSubscribeEntitlementCreateArgs = Record<string, never>;
+export type RPCSubscribeCurrentUserUpdateArgs = Record<string, unknown>;
 
 /**
  * @unstable
  */
-export type RPCSubscribeEntitlementDeleteArgs = Record<string, never>;
+export type RPCSubscribeEntitlementCreateArgs = Record<string, unknown>;
 
 /**
  * @unstable
  */
-export type RPCSubscribeGameJoinArgs = Record<string, never>;
+export type RPCSubscribeEntitlementDeleteArgs = Record<string, unknown>;
 
 /**
  * @unstable
  */
-export type RPCSubscribeGameSpectateArgs = Record<string, never>;
+export type RPCSubscribeGameJoinArgs = Record<string, unknown>;
 
-export type RPCSubscribeGuildCreateArgs = Record<string, never>;
+/**
+ * @unstable
+ */
+export type RPCSubscribeGameSpectateArgs = Record<string, unknown>;
+
+export type RPCSubscribeGuildCreateArgs = Record<string, unknown>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/rpc#guildstatus-guild-status-argument-structure}
@@ -1310,22 +1372,19 @@ export interface RPCSubscribeMessageUpdateArgs {
 	channel_id: Snowflake;
 }
 
-export type RPCSubscribeNotificationCreateArgs = Record<string, never>;
+export type RPCSubscribeNotificationCreateArgs = Record<string, unknown>;
 
 /**
  * @unstable
  */
-export type RPCSubscribeOverlayArgs = Record<string, never>;
+export type RPCSubscribeOverlayArgs = Record<string, unknown>;
 
 /**
  * @unstable
  */
-export type RPCSubscribeOverlayUpdateArgs = Record<string, never>;
+export type RPCSubscribeOverlayUpdateArgs = Record<string, unknown>;
 
-/**
- * @unstable
- */
-export type RPCSubscribeRelationshipUpdateArgs = Record<string, never>;
+export type RPCSubscribeRelationshipUpdateArgs = Record<string, unknown>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/rpc#speakingstartspeakingstop-speaking-argument-structure}
@@ -1347,19 +1406,19 @@ export interface RPCSubscribeSpeakingStopArgs {
 	channel_id: Snowflake;
 }
 
-export type RPCSubscribeVoiceChannelSelectArgs = Record<string, never>;
+export type RPCSubscribeVoiceChannelSelectArgs = Record<string, unknown>;
 
 /**
  * @unstable
  */
-export type RPCSubscribeVoiceConnectionStatusArgs = Record<string, never>;
+export type RPCSubscribeVoiceConnectionStatusArgs = Record<string, unknown>;
 
-export type RPCSubscribeVoiceSettingsUpdateArgs = Record<string, never>;
+export type RPCSubscribeVoiceSettingsUpdateArgs = Record<string, unknown>;
 
 /**
  * @unstable
  */
-export type RPCSubscribeVoiceSettingsUpdate2Args = Record<string, never>;
+export type RPCSubscribeVoiceSettingsUpdate2Args = Record<string, unknown>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/rpc#voicestatecreatevoicestateupdatevoicestatedelete-voice-state-argument-structure}
@@ -1392,9 +1451,30 @@ export interface RPCSubscribeVoiceStateUpdateArgs {
 }
 
 /**
- * @unstable
+ * @see {@link https://docs.discord.com/developers/topics/rpc#activityinvite-activity-invite-dispatch-data-structure}
  */
-export interface RPCActivityInviteDispatchData {}
+export interface RPCActivityInviteDispatchData {
+	/**
+	 * Invite type; always {@link MessageActivityType.Join}
+	 */
+	type: MessageActivityType.Join;
+	/**
+	 * User who sent the invite
+	 */
+	user: APIUser;
+	/**
+	 * The activity associated with the invite
+	 */
+	activity: GatewayActivity;
+	/**
+	 * Id of the channel the invite was sent in
+	 */
+	channel_id: Snowflake;
+	/**
+	 * Id of the invite message
+	 */
+	message_id: Snowflake;
+}
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/rpc#activityjoin-activity-join-dispatch-data-structure}
@@ -1445,19 +1525,78 @@ export interface RPCChannelCreateDispatchData {
 }
 
 /**
- * @unstable
+ * @see {@link https://docs.discord.com/developers/topics/rpc#currentuserupdate-current-user-update-dispatch-data-structure}
  */
-export interface RPCCurrentUserUpdateDispatchData {}
+export interface RPCCurrentUserUpdateDispatchData
+	extends
+		Pick<APIUser, 'avatar' | 'discriminator' | 'global_name' | 'id' | 'username'>,
+		Required<Pick<APIUser, 'avatar_decoration_data' | 'bot' | 'flags' | 'premium_type'>> {}
 
 /**
- * @unstable
+ * @see {@link https://docs.discord.com/developers/topics/rpc#entitlementcreate-entitlement-object}
  */
-export interface RPCEntitlementCreateDispatchData {}
+export interface RPCEntitlement {
+	/**
+	 * Entitlement id
+	 */
+	id: Snowflake;
+	/**
+	 * Id of the SKU this entitlement is for
+	 */
+	sku_id: Snowflake;
+	/**
+	 * Id of the application
+	 */
+	application_id: Snowflake;
+	/**
+	 * Id of the user that owns the entitlement
+	 */
+	user_id: Snowflake;
+	/**
+	 * Entitlement type
+	 */
+	type: EntitlementType;
+	/**
+	 * Whether the entitlement has been deleted
+	 */
+	deleted: boolean;
+	/**
+	 * Start date of the entitlement
+	 */
+	starts_at?: string;
+	/**
+	 * End date of the entitlement
+	 */
+	ends_at?: string;
+	/**
+	 * Id of the guild the entitlement applies to
+	 */
+	guild_id?: Snowflake;
+	/**
+	 * For consumable entitlements, whether the entitlement has been consumed
+	 */
+	consumed?: boolean;
+}
 
 /**
- * @unstable
+ * @see {@link https://docs.discord.com/developers/topics/rpc#entitlementcreate-entitlement-create-dispatch-data-structure}
  */
-export interface RPCEntitlementDeleteDispatchData {}
+export interface RPCEntitlementCreateDispatchData {
+	/**
+	 * The entitlement that was created
+	 */
+	entitlement: RPCEntitlement;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/topics/rpc#entitlementdelete-entitlement-delete-dispatch-data-structure}
+ */
+export interface RPCEntitlementDeleteDispatchData {
+	/**
+	 * The entitlement that was deleted
+	 */
+	entitlement: RPCEntitlement;
+}
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/rpc#error-error-data-structure}
@@ -1628,9 +1767,36 @@ export interface RPCReadyDispatchData {
 }
 
 /**
- * @unstable
+ * @see {@link https://docs.discord.com/developers/topics/rpc#relationshipupdate-presence-object}
  */
-export interface RPCRelationshipUpdateDispatchData {}
+export interface RPCRelationshipPresence {
+	/**
+	 * User's status
+	 */
+	status: PresenceUpdateReceiveStatus;
+	/**
+	 * User's current activity for this application
+	 */
+	activity: GatewayActivity | null;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/topics/rpc#relationshipupdate-relationship-update-dispatch-data-structure}
+ */
+export interface RPCRelationshipUpdateDispatchData {
+	/**
+	 * Relationship type
+	 */
+	type: RelationshipType;
+	/**
+	 * The related user
+	 */
+	user: APIUser;
+	/**
+	 * The related user's current presence
+	 */
+	presence: RPCRelationshipPresence;
+}
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/rpc#speakingstartspeakingstop-speaking-dispatch-data-structure}
@@ -1923,8 +2089,7 @@ export interface RPCCommandActivityInviteUserPayload extends RPCCommandMessage<R
 	args: RPCActivityInviteUserArgs;
 }
 
-export interface RPCCommandBraintreePopupBridgeCallbackPayload
-	extends RPCCommandMessage<RPCCommands.BraintreePopupBridgeCallback> {
+export interface RPCCommandBraintreePopupBridgeCallbackPayload extends RPCCommandMessage<RPCCommands.BraintreePopupBridgeCallback> {
 	args: RPCBraintreePopupBridgeCallbackArgs;
 }
 
@@ -1932,8 +2097,7 @@ export interface RPCCommandBrowserPayload extends RPCCommandMessage<RPCCommands.
 	args: RPCBrowserHandoffArgs;
 }
 
-export interface RPCCommandCloseActivityJoinRequestPayload
-	extends RPCCommandMessage<RPCCommands.CloseActivityJoinRequest> {
+export interface RPCCommandCloseActivityJoinRequestPayload extends RPCCommandMessage<RPCCommands.CloseActivityJoinRequest> {
 	args: RPCCloseActivityJoinRequestArgs;
 }
 
@@ -1973,8 +2137,7 @@ export interface RPCCommandGetRelationshipsPayload extends RPCCommandMessage<RPC
 	args: RPCGetRelationshipsArgs;
 }
 
-export interface RPCCommandGetSelectedVoiceChannelPayload
-	extends RPCCommandMessage<RPCCommands.GetSelectedVoiceChannel> {
+export interface RPCCommandGetSelectedVoiceChannelPayload extends RPCCommandMessage<RPCCommands.GetSelectedVoiceChannel> {
 	args: RPCGetSelectedVoiceChannelArgs;
 }
 
@@ -2002,13 +2165,11 @@ export interface RPCCommandNetworkingPeerMetricsPayload extends RPCCommandMessag
 	args: RPCNetworkingPeerMetricsArgs;
 }
 
-export interface RPCCommandNetworkingSystemMetricsPayload
-	extends RPCCommandMessage<RPCCommands.NetworkingSystemMetrics> {
+export interface RPCCommandNetworkingSystemMetricsPayload extends RPCCommandMessage<RPCCommands.NetworkingSystemMetrics> {
 	args: RPCNetworkingSystemMetricsArgs;
 }
 
-export interface RPCCommandOpenOverlayActivityInvitePayload
-	extends RPCCommandMessage<RPCCommands.OpenOverlayActivityInvite> {
+export interface RPCCommandOpenOverlayActivityInvitePayload extends RPCCommandMessage<RPCCommands.OpenOverlayActivityInvite> {
 	args: RPCOpenOverlayActivityInviteArgs;
 }
 
@@ -2016,8 +2177,7 @@ export interface RPCCommandOpenOverlayGuildInvitePayload extends RPCCommandMessa
 	args: RPCOpenOverlayGuildInviteArgs;
 }
 
-export interface RPCCommandOpenOverlayVoiceSettingsPayload
-	extends RPCCommandMessage<RPCCommands.OpenOverlayVoiceSettings> {
+export interface RPCCommandOpenOverlayVoiceSettingsPayload extends RPCCommandMessage<RPCCommands.OpenOverlayVoiceSettings> {
 	args: RPCOpenOverlayVoiceSettingsArgs;
 }
 
@@ -2261,8 +2421,7 @@ export interface RPCActivityInviteUserResult extends RPCCommandMessage<RPCComman
 	data: RPCActivityInviteUserResultData;
 }
 
-export interface RPCBraintreePopupBridgeCallbackResult
-	extends RPCCommandMessage<RPCCommands.BraintreePopupBridgeCallback> {
+export interface RPCBraintreePopupBridgeCallbackResult extends RPCCommandMessage<RPCCommands.BraintreePopupBridgeCallback> {
 	data: RPCBraintreePopupBridgeCallbackResultData;
 }
 
@@ -2673,5 +2832,6 @@ export type RPCMessagePayload =
 	| RPCCommandSetVoiceSettingsPayload
 	| RPCCommandStartPurchasePayload
 	| RPCCommandSubscribePayload
+	// eslint-disable-next-line @typescript-eslint/no-duplicate-type-constituents
 	| RPCCommandUnsubscribePayload
 	| RPCCommandValidateApplicationPayload;

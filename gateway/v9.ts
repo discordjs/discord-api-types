@@ -31,6 +31,7 @@ import type {
 	AutoModerationRuleTriggerType,
 	APIAuditLogEntry,
 	ChannelType,
+	TextChannelType,
 	APISubscription,
 	APISoundboardSound,
 	GuildChannelType,
@@ -108,6 +109,10 @@ export enum GatewayOpcodes {
 	 * Request information about soundboard sounds in a set of guilds
 	 */
 	RequestSoundboardSounds = 31,
+	/**
+	 * Request ephemeral channel data for channels in a guild.
+	 */
+	RequestChannelInfo = 43,
 }
 
 /**
@@ -196,6 +201,7 @@ export enum GatewayCloseCodes {
  * @see {@link https://discord.com/developers/docs/topics/gateway#list-of-intents}
  */
 export enum GatewayIntentBits {
+	None = 0,
 	Guilds = 1 << 0,
 	GuildMembers = 1 << 1,
 	GuildModeration = 1 << 2,
@@ -227,6 +233,19 @@ export enum GatewayIntentBits {
 }
 
 /**
+ * @see {@link https://docs.discord.com/developers/events/gateway-events#identify-gateway-capabilities}
+ */
+export enum GatewayCapabilityBits {
+	None = 0,
+	/**
+	 * Opts the client into receiving {@link https://docs.discord.com/developers/resources/channel#channel-object-obfuscated-channels | obfuscated channel metadata} over the Gateway for channels it can't view
+	 *
+	 * @deprecated Channel obfuscation now applies to all bots automatically, so this capability no longer has any effect
+	 */
+	ChannelObfuscation = 1 << 15,
+}
+
+/**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#receive-events}
  */
 export enum GatewayDispatchEvents {
@@ -237,6 +256,7 @@ export enum GatewayDispatchEvents {
 	AutoModerationRuleUpdate = 'AUTO_MODERATION_RULE_UPDATE',
 	ChannelCreate = 'CHANNEL_CREATE',
 	ChannelDelete = 'CHANNEL_DELETE',
+	ChannelInfo = 'CHANNEL_INFO',
 	ChannelPinsUpdate = 'CHANNEL_PINS_UPDATE',
 	ChannelUpdate = 'CHANNEL_UPDATE',
 	EntitlementCreate = 'ENTITLEMENT_CREATE',
@@ -303,6 +323,8 @@ export enum GatewayDispatchEvents {
 	TypingStart = 'TYPING_START',
 	UserUpdate = 'USER_UPDATE',
 	VoiceChannelEffectSend = 'VOICE_CHANNEL_EFFECT_SEND',
+	VoiceChannelStartTimeUpdate = 'VOICE_CHANNEL_START_TIME_UPDATE',
+	VoiceChannelStatusUpdate = 'VOICE_CHANNEL_STATUS_UPDATE',
 	VoiceServerUpdate = 'VOICE_SERVER_UPDATE',
 	VoiceStateUpdate = 'VOICE_STATE_UPDATE',
 	WebhooksUpdate = 'WEBHOOKS_UPDATE',
@@ -311,6 +333,7 @@ export enum GatewayDispatchEvents {
 export type GatewaySendPayload =
 	| GatewayHeartbeat
 	| GatewayIdentify
+	| GatewayRequestChannelInfo
 	| GatewayRequestGuildMembers
 	| GatewayRequestSoundboardSounds
 	| GatewayResume
@@ -330,12 +353,18 @@ export type GatewayDispatchPayload =
 	| GatewayAutoModerationActionExecutionDispatch
 	| GatewayAutoModerationRuleCreateDispatch
 	| GatewayAutoModerationRuleDeleteDispatch
-	| GatewayAutoModerationRuleModifyDispatch
-	| GatewayChannelModifyDispatch
+	| GatewayAutoModerationRuleUpdateDispatch
+	| GatewayChannelCreateDispatch
+	| GatewayChannelDeleteDispatch
+	| GatewayChannelInfoDispatch
 	| GatewayChannelPinsUpdateDispatch
-	| GatewayEntitlementModifyDispatch
+	| GatewayChannelUpdateDispatch
+	| GatewayEntitlementCreateDispatch
+	| GatewayEntitlementDeleteDispatch
+	| GatewayEntitlementUpdateDispatch
 	| GatewayGuildAuditLogEntryCreateDispatch
-	| GatewayGuildBanModifyDispatch
+	| GatewayGuildBanAddDispatch
+	| GatewayGuildBanRemoveDispatch
 	| GatewayGuildCreateDispatch
 	| GatewayGuildDeleteDispatch
 	| GatewayGuildEmojisUpdateDispatch
@@ -345,8 +374,9 @@ export type GatewayDispatchPayload =
 	| GatewayGuildMembersChunkDispatch
 	| GatewayGuildMemberUpdateDispatch
 	| GatewayGuildModifyDispatch
+	| GatewayGuildRoleCreateDispatch
 	| GatewayGuildRoleDeleteDispatch
-	| GatewayGuildRoleModifyDispatch
+	| GatewayGuildRoleUpdateDispatch
 	| GatewayGuildScheduledEventCreateDispatch
 	| GatewayGuildScheduledEventDeleteDispatch
 	| GatewayGuildScheduledEventUpdateDispatch
@@ -381,7 +411,9 @@ export type GatewayDispatchPayload =
 	| GatewayStageInstanceCreateDispatch
 	| GatewayStageInstanceDeleteDispatch
 	| GatewayStageInstanceUpdateDispatch
-	| GatewaySubscriptionModifyDispatch
+	| GatewaySubscriptionCreateDispatch
+	| GatewaySubscriptionDeleteDispatch
+	| GatewaySubscriptionUpdateDispatch
 	| GatewayThreadCreateDispatch
 	| GatewayThreadDeleteDispatch
 	| GatewayThreadListSyncDispatch
@@ -391,6 +423,8 @@ export type GatewayDispatchPayload =
 	| GatewayTypingStartDispatch
 	| GatewayUserUpdateDispatch
 	| GatewayVoiceChannelEffectSendDispatch
+	| GatewayVoiceChannelStartTimeUpdateDispatch
+	| GatewayVoiceChannelStatusUpdateDispatch
 	| GatewayVoiceServerUpdateDispatch
 	| GatewayVoiceStateUpdateDispatch
 	| GatewayWebhooksUpdateDispatch;
@@ -420,7 +454,7 @@ export interface GatewayHelloData {
  */
 export interface GatewayHeartbeatRequest extends _NonDispatchPayload {
 	op: GatewayOpcodes.Heartbeat;
-	d: never;
+	d: undefined;
 }
 
 /**
@@ -428,7 +462,7 @@ export interface GatewayHeartbeatRequest extends _NonDispatchPayload {
  */
 export interface GatewayHeartbeatAck extends _NonDispatchPayload {
 	op: GatewayOpcodes.HeartbeatAck;
-	d: never;
+	d: undefined;
 }
 
 /**
@@ -449,7 +483,7 @@ export type GatewayInvalidSessionData = boolean;
  */
 export interface GatewayReconnect extends _NonDispatchPayload {
 	op: GatewayOpcodes.Reconnect;
-	d: never;
+	d: undefined;
 }
 
 /**
@@ -494,17 +528,17 @@ export interface GatewayReadyDispatchData {
 	 */
 	shard?: [shard_id: number, shard_count: number];
 	/**
-	 * Contains `id` and `flags`
+	 * Contains `id`, `flags`, and `flags_new`
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/application#application-object}
+	 * @see {@link https://docs.discord.com/developers/resources/application#application-object}
 	 */
-	application: Pick<APIApplication, 'flags' | 'id'>;
+	application: Pick<APIApplication, 'flags_new' | 'flags' | 'id'>;
 }
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#resumed}
  */
-export type GatewayResumedDispatch = _DataPayload<GatewayDispatchEvents.Resumed, never>;
+export type GatewayResumedDispatch = _DataPayload<GatewayDispatchEvents.Resumed, undefined>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#auto-moderation-rule-create}
@@ -528,7 +562,10 @@ export type GatewayAutoModerationRuleModifyDispatchData = APIAutoModerationRule;
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#auto-moderation-rule-create}
  */
-export type GatewayAutoModerationRuleCreateDispatch = GatewayAutoModerationRuleModifyDispatch;
+export type GatewayAutoModerationRuleCreateDispatch = _DataPayload<
+	GatewayDispatchEvents.AutoModerationRuleCreate,
+	GatewayAutoModerationRuleCreateDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#auto-moderation-rule-create}
@@ -538,7 +575,10 @@ export type GatewayAutoModerationRuleCreateDispatchData = GatewayAutoModerationR
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#auto-moderation-rule-update}
  */
-export type GatewayAutoModerationRuleUpdateDispatch = GatewayAutoModerationRuleModifyDispatch;
+export type GatewayAutoModerationRuleUpdateDispatch = _DataPayload<
+	GatewayDispatchEvents.AutoModerationRuleUpdate,
+	GatewayAutoModerationRuleUpdateDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#auto-moderation-rule-update}
@@ -548,7 +588,10 @@ export type GatewayAutoModerationRuleUpdateDispatchData = GatewayAutoModerationR
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#auto-moderation-rule-delete}
  */
-export type GatewayAutoModerationRuleDeleteDispatch = GatewayAutoModerationRuleModifyDispatch;
+export type GatewayAutoModerationRuleDeleteDispatch = _DataPayload<
+	GatewayDispatchEvents.AutoModerationRuleDelete,
+	GatewayAutoModerationRuleDeleteDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#auto-moderation-rule-delete}
@@ -673,7 +716,10 @@ export type GatewaySubscriptionModifyDispatchData = APISubscription;
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#subscription-create}
  */
-export type GatewaySubscriptionCreateDispatch = GatewaySubscriptionModifyDispatch;
+export type GatewaySubscriptionCreateDispatch = _DataPayload<
+	GatewayDispatchEvents.SubscriptionCreate,
+	GatewaySubscriptionCreateDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#subscription-create}
@@ -683,7 +729,10 @@ export type GatewaySubscriptionCreateDispatchData = GatewaySubscriptionModifyDis
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#subscription-update}
  */
-export type GatewaySubscriptionUpdateDispatch = GatewaySubscriptionModifyDispatch;
+export type GatewaySubscriptionUpdateDispatch = _DataPayload<
+	GatewayDispatchEvents.SubscriptionUpdate,
+	GatewaySubscriptionUpdateDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#subscription-update}
@@ -693,7 +742,10 @@ export type GatewaySubscriptionUpdateDispatchData = GatewaySubscriptionModifyDis
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#subscription-delete}
  */
-export type GatewaySubscriptionDeleteDispatch = GatewaySubscriptionModifyDispatch;
+export type GatewaySubscriptionDeleteDispatch = _DataPayload<
+	GatewayDispatchEvents.SubscriptionDelete,
+	GatewaySubscriptionDeleteDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#subscription-delete}
@@ -723,7 +775,10 @@ export type GatewayChannelModifyDispatchData = APIChannel & {
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#channel-create}
  */
-export type GatewayChannelCreateDispatch = GatewayChannelModifyDispatch;
+export type GatewayChannelCreateDispatch = _DataPayload<
+	GatewayDispatchEvents.ChannelCreate,
+	GatewayChannelCreateDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#channel-create}
@@ -733,7 +788,10 @@ export type GatewayChannelCreateDispatchData = GatewayChannelModifyDispatchData;
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#channel-update}
  */
-export type GatewayChannelUpdateDispatch = GatewayChannelModifyDispatch;
+export type GatewayChannelUpdateDispatch = _DataPayload<
+	GatewayDispatchEvents.ChannelUpdate,
+	GatewayChannelUpdateDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#channel-update}
@@ -743,12 +801,55 @@ export type GatewayChannelUpdateDispatchData = GatewayChannelModifyDispatchData;
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#channel-delete}
  */
-export type GatewayChannelDeleteDispatch = GatewayChannelModifyDispatch;
+export type GatewayChannelDeleteDispatch = _DataPayload<
+	GatewayDispatchEvents.ChannelDelete,
+	GatewayChannelDeleteDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#channel-delete}
  */
 export type GatewayChannelDeleteDispatchData = GatewayChannelModifyDispatchData;
+
+/**
+ * @see {@link https://docs.discord.com/developers/events/gateway-events#channel-info}
+ */
+export type GatewayChannelInfoDispatch = _DataPayload<
+	GatewayDispatchEvents.ChannelInfo,
+	GatewayChannelInfoDispatchData
+>;
+
+/**
+ * @see {@link https://docs.discord.com/developers/events/gateway-events#channel-info}
+ */
+export interface GatewayChannelInfoDispatchData {
+	/**
+	 * The guild id
+	 */
+	guild_id: Snowflake;
+	/**
+	 * Ephemeral data for channels in the guild
+	 */
+	channels: GatewayChannelInfoChannel[];
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/events/gateway-events#channel-info-channel-info-channel-structure}
+ */
+export interface GatewayChannelInfoChannel {
+	/**
+	 * The channel id
+	 */
+	id: Snowflake;
+	/**
+	 * The voice channel status
+	 */
+	status?: string | null;
+	/**
+	 * Unix timestamp (in seconds) of when the voice session started
+	 */
+	voice_start_time?: number | null;
+}
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#channel-pins-update}
@@ -803,7 +904,10 @@ export type GatewayEntitlementCreateDispatchData = GatewayEntitlementModifyDispa
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#entitlement-create}
  */
-export type GatewayEntitlementCreateDispatch = GatewayEntitlementModifyDispatch;
+export type GatewayEntitlementCreateDispatch = _DataPayload<
+	GatewayDispatchEvents.EntitlementCreate,
+	GatewayEntitlementCreateDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#entitlement-update}
@@ -813,7 +917,10 @@ export type GatewayEntitlementUpdateDispatchData = GatewayEntitlementModifyDispa
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#entitlement-update}
  */
-export type GatewayEntitlementUpdateDispatch = GatewayEntitlementModifyDispatch;
+export type GatewayEntitlementUpdateDispatch = _DataPayload<
+	GatewayDispatchEvents.EntitlementUpdate,
+	GatewayEntitlementUpdateDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#entitlement-delete}
@@ -823,7 +930,10 @@ export type GatewayEntitlementDeleteDispatchData = GatewayEntitlementModifyDispa
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#entitlement-delete}
  */
-export type GatewayEntitlementDeleteDispatch = GatewayEntitlementModifyDispatch;
+export type GatewayEntitlementDeleteDispatch = _DataPayload<
+	GatewayDispatchEvents.EntitlementDelete,
+	GatewayEntitlementDeleteDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#guild-update}
@@ -962,9 +1072,9 @@ export type GatewayGuildDeleteDispatch = _DataPayload<
  */
 export interface GatewayGuildDeleteDispatchData extends APIBaseGuild {
 	/**
-	 * `true` if this guild is unavailable due to an outage
+	 * `true` if this guild is currently unavailable (e.g. due to an outage)
 	 *
-	 * If the field is not set, the user was removed from the guild.
+	 * If it becomes available to the session again, a Guild Create event is sent.
 	 */
 	unavailable?: true;
 }
@@ -998,7 +1108,10 @@ export interface GatewayGuildBanModifyDispatchData {
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#guild-ban-add}
  */
-export type GatewayGuildBanAddDispatch = GatewayGuildBanModifyDispatch;
+export type GatewayGuildBanAddDispatch = _DataPayload<
+	GatewayDispatchEvents.GuildBanAdd,
+	GatewayGuildBanAddDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#guild-ban-add}
@@ -1008,7 +1121,10 @@ export type GatewayGuildBanAddDispatchData = GatewayGuildBanModifyDispatchData;
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#guild-ban-remove}
  */
-export type GatewayGuildBanRemoveDispatch = GatewayGuildBanModifyDispatch;
+export type GatewayGuildBanRemoveDispatch = _DataPayload<
+	GatewayDispatchEvents.GuildBanRemove,
+	GatewayGuildBanRemoveDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#guild-ban-remove}
@@ -1135,7 +1251,8 @@ export type GatewayGuildMemberUpdateDispatch = _DataPayload<
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#guild-member-update}
  */
 export interface GatewayGuildMemberUpdateDispatchData
-	extends APIGuildMemberJoined,
+	extends
+		APIGuildMemberJoined,
 		APIBaseGuildMember,
 		Partial<APIBaseVoiceGuildMember>,
 		Partial<APIFlaggedGuildMember>,
@@ -1224,7 +1341,10 @@ export interface GatewayGuildRoleModifyDispatchData {
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#guild-role-create}
  */
-export type GatewayGuildRoleCreateDispatch = GatewayGuildRoleModifyDispatch;
+export type GatewayGuildRoleCreateDispatch = _DataPayload<
+	GatewayDispatchEvents.GuildRoleCreate,
+	GatewayGuildRoleCreateDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#guild-role-create}
@@ -1234,7 +1354,10 @@ export type GatewayGuildRoleCreateDispatchData = GatewayGuildRoleModifyDispatchD
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#guild-role-update}
  */
-export type GatewayGuildRoleUpdateDispatch = GatewayGuildRoleModifyDispatch;
+export type GatewayGuildRoleUpdateDispatch = _DataPayload<
+	GatewayDispatchEvents.GuildRoleUpdate,
+	GatewayGuildRoleUpdateDispatchData
+>;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#guild-role-update}
@@ -1324,7 +1447,7 @@ export interface GatewayGuildScheduledEventUserAddDispatchData {
  */
 export type GatewayGuildScheduledEventUserRemoveDispatch = _DataPayload<
 	GatewayDispatchEvents.GuildScheduledEventUserRemove,
-	GatewayGuildScheduledEventUserAddDispatchData
+	GatewayGuildScheduledEventUserRemoveDispatchData
 >;
 
 /**
@@ -1518,7 +1641,7 @@ export interface GatewayInviteCreateDispatchData {
 	/**
 	 * The time at which the invite was created
 	 */
-	created_at: number;
+	created_at: string;
 	/**
 	 * The guild of the invite
 	 */
@@ -1565,6 +1688,10 @@ export interface GatewayInviteCreateDispatchData {
 	 * The expiration date of this invite.
 	 */
 	expires_at: string | null;
+	/**
+	 * The role ID(s) for roles in the guild given to the users that accept this invite
+	 */
+	role_ids?: Snowflake[];
 }
 
 /**
@@ -1622,7 +1749,8 @@ export type GatewayMessageUpdateDispatch = _DataPayload<
 export interface GatewayMessageUpdateDispatchData extends GatewayMessageEventExtraFields, APIBaseMessage {}
 
 export interface APIGuildMemberNoUser
-	extends APIBaseGuildMember,
+	extends
+		APIBaseGuildMember,
 		APIFlaggedGuildMember,
 		APIGuildMemberAvatar,
 		NonNullable<APIGuildMemberJoined>,
@@ -1661,6 +1789,12 @@ export interface GatewayMessageEventExtraFields {
 	 * @see {@link https://discord.com/developers/docs/resources/user#user-object}
 	 */
 	mentions: APIUserWithMember[];
+	/**
+	 * The type of channel the message was sent in
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/channel#channel-object-channel-types}
+	 */
+	channel_type?: TextChannelType;
 }
 
 /**
@@ -2093,6 +2227,58 @@ export enum VoiceChannelEffectSendAnimationType {
 }
 
 /**
+ * @see {@link https://docs.discord.com/developers/events/gateway-events#voice-channel-status-update}
+ */
+export type GatewayVoiceChannelStatusUpdateDispatch = _DataPayload<
+	GatewayDispatchEvents.VoiceChannelStatusUpdate,
+	GatewayVoiceChannelStatusUpdateDispatchData
+>;
+
+/**
+ * @see {@link https://docs.discord.com/developers/events/gateway-events#voice-channel-status-update}
+ */
+export interface GatewayVoiceChannelStatusUpdateDispatchData {
+	/**
+	 * The channel id
+	 */
+	id: Snowflake;
+	/**
+	 * The guild id
+	 */
+	guild_id: Snowflake;
+	/**
+	 * The new voice channel status
+	 */
+	status: string | null;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/events/gateway-events#voice-channel-start-time-update}
+ */
+export type GatewayVoiceChannelStartTimeUpdateDispatch = _DataPayload<
+	GatewayDispatchEvents.VoiceChannelStartTimeUpdate,
+	GatewayVoiceChannelStartTimeUpdateDispatchData
+>;
+
+/**
+ * @see {@link https://docs.discord.com/developers/events/gateway-events#voice-channel-start-time-update}
+ */
+export interface GatewayVoiceChannelStartTimeUpdateDispatchData {
+	/**
+	 * The channel id
+	 */
+	id: Snowflake;
+	/**
+	 * The guild id
+	 */
+	guild_id: Snowflake;
+	/**
+	 * Unix timestamp (in seconds) of when the voice session started
+	 */
+	voice_start_time?: number | null;
+}
+
+/**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#voice-state-update}
  */
 export type GatewayVoiceStateUpdateDispatch = _DataPayload<
@@ -2355,6 +2541,13 @@ export interface GatewayIdentifyData {
 	 * @see {@link https://discord.com/developers/docs/topics/gateway#gateway-intents}
 	 */
 	intents: number;
+	/**
+	 * Bitfield representing {@link https://docs.discord.com/developers/events/gateway-events#identify-gateway-capabilities | capabilities} of your gateway client
+	 *
+	 * @defaultValue `0`
+	 * @see {@link https://docs.discord.com/developers/events/gateway-events#identify-gateway-capabilities}
+	 */
+	capabilities?: number;
 }
 
 /**
@@ -2460,8 +2653,7 @@ export interface GatewayRequestGuildMembersDataWithQuery extends GatewayRequestG
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#request-guild-members}
  */
 export type GatewayRequestGuildMembersData =
-	| GatewayRequestGuildMembersDataWithQuery
-	| GatewayRequestGuildMembersDataWithUserIds;
+	GatewayRequestGuildMembersDataWithQuery | GatewayRequestGuildMembersDataWithUserIds;
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/gateway-events#request-soundboard-sounds}
@@ -2479,6 +2671,33 @@ export interface GatewayRequestSoundboardSoundsData {
 	 * The ids of the guilds to get soundboard sounds for
 	 */
 	guild_ids: Snowflake[];
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/events/gateway-events#request-channel-info}
+ */
+export interface GatewayRequestChannelInfo {
+	op: GatewayOpcodes.RequestChannelInfo;
+	d: GatewayRequestChannelInfoData;
+}
+
+export enum GatewayRequestChannelInfoField {
+	Status = 'status',
+	VoiceStartTime = 'voice_start_time',
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/events/gateway-events#request-channel-info}
+ */
+export interface GatewayRequestChannelInfoData {
+	/**
+	 * The guild id to request channel info for
+	 */
+	guild_id: Snowflake;
+	/**
+	 * The fields to request. The current available fields are `status` and `voice_start_time`
+	 */
+	fields: (GatewayRequestChannelInfoField | (string & {}))[];
 }
 
 /**

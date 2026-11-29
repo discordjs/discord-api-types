@@ -1,3 +1,323 @@
+## [0.38.60](https://github.com/discordjs/discord-api-types/compare/0.38.59...0.38.60) (2026-11-19)
+
+
+### Features
+
+* support `None` enum value for flags ([#1705](https://github.com/discordjs/discord-api-types/issues/1705)) ([6279896](https://github.com/discordjs/discord-api-types/commit/6279896d1d81ed6f0eb995e537cd8382baad4f74))
+
+## [0.38.59](https://github.com/discordjs/discord-api-types/compare/0.38.58...0.38.59) (2026-11-12)
+
+
+### Bug Fixes
+
+* **GatewayActivity:** make `emoji` nullable ([#1879](https://github.com/discordjs/discord-api-types/issues/1879)) ([edd6aea](https://github.com/discordjs/discord-api-types/commit/edd6aeabbec1843c0feb9c9b0b11d0d618eb5eef))
+
+## [0.38.58](https://github.com/discordjs/discord-api-types/compare/0.38.57...0.38.58) (2026-11-07)
+
+
+### Bug Fixes
+
+* **APIApplicationRoleConnection:** make fields optional ([#1858](https://github.com/discordjs/discord-api-types/issues/1858)) ([278b275](https://github.com/discordjs/discord-api-types/commit/278b2750494fb8bc7ffc2800a0553343f71515a4))
+* **ConnectionService:** deprecate League of Legends and RiotGames ([#1857](https://github.com/discordjs/discord-api-types/issues/1857)) ([d6d59c2](https://github.com/discordjs/discord-api-types/commit/d6d59c2c822c280a6293a32307cc59fb963142d4))
+* **interactions:** include individual locale property ([#1794](https://github.com/discordjs/discord-api-types/issues/1794)) ([b9c8cd6](https://github.com/discordjs/discord-api-types/commit/b9c8cd66ede6d82a75de1d51e06535eee505f7a6))
+* **RESTPatchAPIGuildRolePositionsJSONBody:** make `position` nullable ([#1848](https://github.com/discordjs/discord-api-types/issues/1848)) ([49c6e4b](https://github.com/discordjs/discord-api-types/commit/49c6e4b0ba40f58d55933af28d452a5a72013d36))
+
+
+### Features
+
+* add computed permission endpoints ([#1855](https://github.com/discordjs/discord-api-types/issues/1855)) ([e62c39c](https://github.com/discordjs/discord-api-types/commit/e62c39cc1f0e49c19f869d16c718123063e5dd8e))
+* **AuditLog:** add position update events ([#1841](https://github.com/discordjs/discord-api-types/issues/1841)) ([2affad0](https://github.com/discordjs/discord-api-types/commit/2affad0689d349ebfb65a6282b3c03d60fa68231))
+* **ConnectionService:** mark BattleNet as deprecated ([#1813](https://github.com/discordjs/discord-api-types/issues/1813)) ([f6165d0](https://github.com/discordjs/discord-api-types/commit/f6165d0730ec80ab8b41325af646a6760d6be5d9))
+* content scanning flags ([#1847](https://github.com/discordjs/discord-api-types/issues/1847)) ([904d0e6](https://github.com/discordjs/discord-api-types/commit/904d0e6b863737f2ab3625c507f69d5694237ff8))
+* **message:** support link previews ([#1859](https://github.com/discordjs/discord-api-types/issues/1859)) ([64d6c8b](https://github.com/discordjs/discord-api-types/commit/64d6c8bc4386d1a4ef2816f2fb87a0101765f786))
+* **RESTGetAPICurrentUserGuildsQuery:** add `shard` ([#1856](https://github.com/discordjs/discord-api-types/issues/1856)) ([c76dff4](https://github.com/discordjs/discord-api-types/commit/c76dff4c0d652a406b714c1bf8d69ab55f689eae))
+* **RESTOAuth2AuthorizationQuery:** add `integration_type` ([#1868](https://github.com/discordjs/discord-api-types/issues/1868)) ([861bc71](https://github.com/discordjs/discord-api-types/commit/861bc719ffe546d63a688f52d500343a85427a01))
+
+## [0.38.57](https://github.com/discordjs/discord-api-types/compare/0.38.56...0.38.57) (2026-10-19)
+
+
+### Features
+
+* **oauth2:** support iss ([#1837](https://github.com/discordjs/discord-api-types/issues/1837)) ([f3ce294](https://github.com/discordjs/discord-api-types/commit/f3ce2947a0a51a10a209e250e8cc37dbcf0b4e07))
+
+## [0.38.56](https://github.com/discordjs/discord-api-types/compare/0.38.55...0.38.56) (2026-09-28)
+
+
+### Bug Fixes
+
+* **AutoModeration:** allow null custom_message ([#1810](https://github.com/discordjs/discord-api-types/issues/1810)) ([e2c4565](https://github.com/discordjs/discord-api-types/commit/e2c4565224a273b9773b2e4e5ec3b6cc168f575c))
+* remove `options` and `handler` respectively ([#1793](https://github.com/discordjs/discord-api-types/issues/1793)) ([dbde4ee](https://github.com/discordjs/discord-api-types/commit/dbde4eed954f4943649e6fc0ade5b5f6f35942ff))
+* **User:** narrow create dm channel result ([#1795](https://github.com/discordjs/discord-api-types/issues/1795)) ([50752c0](https://github.com/discordjs/discord-api-types/commit/50752c0cbaff58e16efd0135e46632e9e83fab82))
+
+
+### Features
+
+* application identity profiles ([#1799](https://github.com/discordjs/discord-api-types/issues/1799)) ([be102d7](https://github.com/discordjs/discord-api-types/commit/be102d70f54a28083eace736424aeb9a47c2e381))
+* game mention ([#1788](https://github.com/discordjs/discord-api-types/issues/1788)) ([0e83e98](https://github.com/discordjs/discord-api-types/commit/0e83e9821c556174db9c27848381beecd1025839))
+* **GuildFeature:** add `PruneRequiresAdmin` ([#1770](https://github.com/discordjs/discord-api-types/issues/1770)) ([567f099](https://github.com/discordjs/discord-api-types/commit/567f099c05beb5c6045094875dab121e3c847d36))
+* **RESTJSONErrorCodes:** add `160009` &`160010` (forward message errors) ([#1697](https://github.com/discordjs/discord-api-types/issues/1697)) ([7484c1d](https://github.com/discordjs/discord-api-types/commit/7484c1dec6a8d9127f2028c756437c56c1f211bd))
+
+## [0.38.55](https://github.com/discordjs/discord-api-types/compare/0.38.54...0.38.55) (2026-09-02)
+
+
+### Bug Fixes
+
+* allow descriptions for primary entry point commands ([#1785](https://github.com/discordjs/discord-api-types/issues/1785)) ([4a68cbc](https://github.com/discordjs/discord-api-types/commit/4a68cbc589360d0cfa65b25127cdae128f3ee068))
+
+## [0.38.54](https://github.com/discordjs/discord-api-types/compare/0.38.53...0.38.54) (2026-08-28)
+
+
+### Bug Fixes
+
+* allow DM channels on ChannelOption channel_type ([#1769](https://github.com/discordjs/discord-api-types/issues/1769)) ([4a85286](https://github.com/discordjs/discord-api-types/commit/4a8528677f693c0b2c8eadd8e076b52efa8688c6))
+* correct `available_tags` types ([#1778](https://github.com/discordjs/discord-api-types/issues/1778)) ([53018e1](https://github.com/discordjs/discord-api-types/commit/53018e1d63e2fec9ea37c37b50cc8a635bad2687))
+* **interactions:** omit respective properties ([#1777](https://github.com/discordjs/discord-api-types/issues/1777)) ([e6e07a7](https://github.com/discordjs/discord-api-types/commit/e6e07a721031ea9ea61a71568dec900f25193012))
+
+
+### Features
+
+* Obfuscation ([#1718](https://github.com/discordjs/discord-api-types/issues/1718)) ([e031a8d](https://github.com/discordjs/discord-api-types/commit/e031a8d4def5bfc22fad5af0aa056365c5d2fdcd))
+
+## [0.38.53](https://github.com/discordjs/discord-api-types/compare/0.38.52...0.38.53) (2026-08-06)
+
+
+### Features
+
+* **GatewayPresenceClientStatus:** add `vr` ([#1757](https://github.com/discordjs/discord-api-types/issues/1757)) ([9e96fcd](https://github.com/discordjs/discord-api-types/commit/9e96fcd44391542ae549361758ed2f6464fe3a69))
+* **MessageActivityType:** add `StreamRequest` ([#1756](https://github.com/discordjs/discord-api-types/issues/1756)) ([b7875bf](https://github.com/discordjs/discord-api-types/commit/b7875bfdcc02ef3674d8a5977f15271a929199a1))
+
+## [0.38.52](https://github.com/discordjs/discord-api-types/compare/0.38.51...0.38.52) (2026-07-27)
+
+
+### Features
+
+* **GatewayReadyDispatchData:** expose `flags_new` ([#1735](https://github.com/discordjs/discord-api-types/issues/1735)) ([45b9eaf](https://github.com/discordjs/discord-api-types/commit/45b9eaf7c34324805cef034896c6539b1319a640))
+
+## [0.38.51](https://github.com/discordjs/discord-api-types/compare/0.38.50...0.38.51) (2026-07-23)
+
+
+### Features
+
+* **APIApplication:** `flags_new` ([#1734](https://github.com/discordjs/discord-api-types/issues/1734)) ([7ac58e6](https://github.com/discordjs/discord-api-types/commit/7ac58e67b0bec1fd179429211d9d65a5d90e090a))
+* **interactions:** Add `app_permissions` to resolved channel data ([#1711](https://github.com/discordjs/discord-api-types/issues/1711)) ([85d2619](https://github.com/discordjs/discord-api-types/commit/85d2619c556fc928d13b921905c9882c3b0e69c4))
+* **RESTJSONErrorCodes:** support `40009` ([#1733](https://github.com/discordjs/discord-api-types/issues/1733)) ([d89a527](https://github.com/discordjs/discord-api-types/commit/d89a5279ac4b781ac8d7e0326506904eda9c8c04))
+
+## [0.38.50](https://github.com/discordjs/discord-api-types/compare/0.38.49...0.38.50) (2026-07-15)
+
+
+### Features
+
+* add file_types for file uploads ([#1708](https://github.com/discordjs/discord-api-types/issues/1708)) ([3231f19](https://github.com/discordjs/discord-api-types/commit/3231f19386b4b0acdf80a446377efacd3a1e6a0b))
+* **channel:** add spoiler flag ([#1725](https://github.com/discordjs/discord-api-types/issues/1725)) ([265d0ae](https://github.com/discordjs/discord-api-types/commit/265d0aed8bb5c63a9f4db2ad1690cabc18033c25))
+* Support `is_spoiler` ([#1700](https://github.com/discordjs/discord-api-types/issues/1700)) ([0e09f22](https://github.com/discordjs/discord-api-types/commit/0e09f2204fc8bcb8b3e3c91930bc79b702300af9))
+
+## [0.38.49](https://github.com/discordjs/discord-api-types/compare/0.38.48...0.38.49) (2026-06-17)
+
+
+### Bug Fixes
+
+* **SubscriptionStatus:** correct status enum values ([#1675](https://github.com/discordjs/discord-api-types/issues/1675)) ([edd6d9e](https://github.com/discordjs/discord-api-types/commit/edd6d9ecbf6ea77fe385a02ad5dd77451f608fcf))
+* **Types:** replace never usage with undefined ([#1526](https://github.com/discordjs/discord-api-types/issues/1526)) ([0e889ae](https://github.com/discordjs/discord-api-types/commit/0e889aef6d0a05d41ed001c8a4d7db372f944a59))
+
+
+### Features
+
+* **invites:** target users routes ([#1493](https://github.com/discordjs/discord-api-types/issues/1493)) ([c79d369](https://github.com/discordjs/discord-api-types/commit/c79d369c4d0ead1f8ee4b0af82afbc4ae4e0197b))
+* **Message:** message_create `channel_type` ([#1638](https://github.com/discordjs/discord-api-types/issues/1638)) ([b4adc80](https://github.com/discordjs/discord-api-types/commit/b4adc808b35f37c2c1a7c5c58757569db92e49cd))
+* **RESTJsonErrorCode:** add error code `20015`, `50167`, and `340015` ([#1686](https://github.com/discordjs/discord-api-types/issues/1686)) ([2335451](https://github.com/discordjs/discord-api-types/commit/2335451310d52e5b22b59891a40f26ad69dab4cd))
+* voice channel status ([#1631](https://github.com/discordjs/discord-api-types/issues/1631)) ([7d3339b](https://github.com/discordjs/discord-api-types/commit/7d3339b894e1bcb167406b82638bc1a0227ed15f))
+
+## [0.38.48](https://github.com/discordjs/discord-api-types/compare/0.38.47...0.38.48) (2026-05-25)
+
+
+### Features
+
+* **OAuth2:** add `integration_type` param ([#1643](https://github.com/discordjs/discord-api-types/issues/1643)) ([22b7320](https://github.com/discordjs/discord-api-types/commit/22b7320285cc71cd025cef208f277afec3cc5ddd))
+* **OAuth2Scopes:** add `IdentifyPremium` scope ([#1648](https://github.com/discordjs/discord-api-types/issues/1648)) ([bd7f4b6](https://github.com/discordjs/discord-api-types/commit/bd7f4b6df7e53f170ab29c5e712f5ed5d7db5572))
+* **Routes:** add `DELETE` method for `userApplicationRoleConnection()` ([#1654](https://github.com/discordjs/discord-api-types/issues/1654)) ([60b49bc](https://github.com/discordjs/discord-api-types/commit/60b49bc18c51ac1b9b70b8e76a19100517dc71e0))
+
+## [0.38.47](https://github.com/discordjs/discord-api-types/compare/0.38.46...0.38.47) (2026-04-16)
+
+
+### Features
+
+* **RESTJSONErrorCodes:** add `CannotForwardMessageWithUnreadableContent` ([#1628](https://github.com/discordjs/discord-api-types/issues/1628)) ([09c71fe](https://github.com/discordjs/discord-api-types/commit/09c71fe9d19006d0b287be35456c25809e9afc1a))
+* **RESTJSONErrorCodes:** rename `ChannelSendRateLimit` to `ChannelWriteRateLimit` ([#1627](https://github.com/discordjs/discord-api-types/issues/1627)) ([d5dc47a](https://github.com/discordjs/discord-api-types/commit/d5dc47a36c544ff8a83adcfb29684d5ac5e15af4))
+
+## [0.38.46](https://github.com/discordjs/discord-api-types/compare/0.38.45...0.38.46) (2026-04-13)
+
+
+### Bug Fixes
+
+* `APIUser` `global_name` description ([#1586](https://github.com/discordjs/discord-api-types/issues/1586)) ([d165766](https://github.com/discordjs/discord-api-types/commit/d165766302c8ae7c9cd78c5a2989787351ca45fa))
+* **Channel:** add applied_tags to forum thread form data body ([#1615](https://github.com/discordjs/discord-api-types/issues/1615)) ([19d04c0](https://github.com/discordjs/discord-api-types/commit/19d04c00c9f5ba585fc0d21dbf869b74f2ea2dda))
+* **Gateway:** correct scheduled event user remove dispatch type ([#1614](https://github.com/discordjs/discord-api-types/issues/1614)) ([b2a8b74](https://github.com/discordjs/discord-api-types/commit/b2a8b740e5c7904c77bd6ba3359b3b4d30b0e0f9))
+* **ReactionType:** rename Super to Burst ([#1613](https://github.com/discordjs/discord-api-types/issues/1613)) ([c21ae24](https://github.com/discordjs/discord-api-types/commit/c21ae24f7a3d8892a1126984223a5ddf996b3105))
+* **Webhook:** add delete message query, fix thread_id type ([#1611](https://github.com/discordjs/discord-api-types/issues/1611)) ([27ef064](https://github.com/discordjs/discord-api-types/commit/27ef064f922922b8da6d8baedcc0aed6261f6d59))
+
+
+### Features
+
+* **Message:** more attachment and embed fields and flags ([#1609](https://github.com/discordjs/discord-api-types/issues/1609)) ([702e541](https://github.com/discordjs/discord-api-types/commit/702e541bf0bbcf54c85a47e1ba56dc982cb49b17))
+* **UserFlags:** mark ActiveDeveloper as deprecated ([#1604](https://github.com/discordjs/discord-api-types/issues/1604)) ([5acf5c5](https://github.com/discordjs/discord-api-types/commit/5acf5c5989d09cabd73f3435155b9ca2cf07be81))
+
+## [0.38.45](https://github.com/discordjs/discord-api-types/compare/0.38.44...0.38.45) (2026-04-09)
+
+
+### Bug Fixes
+
+* **OAuth2:** include flags in current application result ([#1610](https://github.com/discordjs/discord-api-types/issues/1610)) ([1506ff0](https://github.com/discordjs/discord-api-types/commit/1506ff0d2bf38cea590872fbc2a463096150baf6))
+* **User:** use Snowflake for DM recipient_id ([#1612](https://github.com/discordjs/discord-api-types/issues/1612)) ([3a296fa](https://github.com/discordjs/discord-api-types/commit/3a296fa929470b0dba74ee7cdd4343c03d171916))
+
+## [0.38.44](https://github.com/discordjs/discord-api-types/compare/0.38.43...0.38.44) (2026-04-02)
+
+
+### Bug Fixes
+
+* **APIApplication:** make event_webhooks_status optional ([#1603](https://github.com/discordjs/discord-api-types/issues/1603)) ([c76a1bc](https://github.com/discordjs/discord-api-types/commit/c76a1bc37208789b9b626a9363e8a3992edc2899))
+
+## [0.38.43](https://github.com/discordjs/discord-api-types/compare/0.38.41...0.38.43) (2026-03-28)
+
+
+### Bug Fixes
+
+* **Channel:** correct PATCH channel field nullability ([#1575](https://github.com/discordjs/discord-api-types/issues/1575)) ([a4aa724](https://github.com/discordjs/discord-api-types/commit/a4aa724eb84ca0dea335b52c312af7a0e50696f6))
+* **Gateway:** invite create timestamp type, zstd-stream ([#1569](https://github.com/discordjs/discord-api-types/issues/1569)) ([38b9467](https://github.com/discordjs/discord-api-types/commit/38b9467178783c71770a15905d5f6e716ed7cbbd))
+* **Guild:** correct optionality and nullability ([#1574](https://github.com/discordjs/discord-api-types/issues/1574)) ([cf6476d](https://github.com/discordjs/discord-api-types/commit/cf6476dc8aeecb3d36cac629cb1d921b2805c573))
+* **guildScheduledEvent:** entity_type required, channel_id nullable ([#1573](https://github.com/discordjs/discord-api-types/issues/1573)) ([bf12195](https://github.com/discordjs/discord-api-types/commit/bf121954013b21f9b8a2c35249791f96b275143a))
+* **poll:** mark expiry as nullable ([#1576](https://github.com/discordjs/discord-api-types/issues/1576)) ([dea22dc](https://github.com/discordjs/discord-api-types/commit/dea22dc487d8af22827a15815ff79acd8607465b))
+* role colors optionality, color deprecation, and stale annotations ([#1566](https://github.com/discordjs/discord-api-types/issues/1566)) ([0000e9a](https://github.com/discordjs/discord-api-types/commit/0000e9afe34f748d708c1d81441a08e1a06e0d50))
+* send soundboard result type ([#1568](https://github.com/discordjs/discord-api-types/issues/1568)) ([f1a3cb7](https://github.com/discordjs/discord-api-types/commit/f1a3cb7bb7fb6fba6824fcad42e0ce54a0d9be94))
+* split grouped gateway dispatch types ([#1563](https://github.com/discordjs/discord-api-types/issues/1563)) ([f76c2fa](https://github.com/discordjs/discord-api-types/commit/f76c2fa249b1b9ad02d4bfc26495f4cfa2349641))
+* **Voice, AuditLog:** voice state channel_id, audit log application_id ([#1580](https://github.com/discordjs/discord-api-types/issues/1580)) ([811314a](https://github.com/discordjs/discord-api-types/commit/811314a825bbe32360f98109bd4981d67fdb6726))
+* **webhook:** correct nullability for guild_id and channel_id ([#1567](https://github.com/discordjs/discord-api-types/issues/1567)) ([25778ae](https://github.com/discordjs/discord-api-types/commit/25778aeee9367c145fa841c977d4de6b247652c0))
+
+
+### Features
+
+* **Application:** add activity instance types and endpoint ([#1578](https://github.com/discordjs/discord-api-types/issues/1578)) ([b985362](https://github.com/discordjs/discord-api-types/commit/b9853622523d1be70e3f754d552f5b984fff8739))
+* **Application:** add webhook event fields to PATCH ([#1570](https://github.com/discordjs/discord-api-types/issues/1570)) ([e1ff008](https://github.com/discordjs/discord-api-types/commit/e1ff008cd697cf0dd0185ed2d8aba653c6be91e4))
+* **BaseThemeType:** add `Unset` base theme type ([#1577](https://github.com/discordjs/discord-api-types/issues/1577)) ([e65e02f](https://github.com/discordjs/discord-api-types/commit/e65e02f05f048cc57488deffb04e90313c92e4c2))
+* guild messages search ([#1583](https://github.com/discordjs/discord-api-types/issues/1583)) ([a99c8c0](https://github.com/discordjs/discord-api-types/commit/a99c8c0f53b119e58841979f319eb3e49cbe9b5f))
+* **Guild:** add collectibles to guild member ([#1572](https://github.com/discordjs/discord-api-types/issues/1572)) ([c8ef2fe](https://github.com/discordjs/discord-api-types/commit/c8ef2fefde5b8a37dee40863d2a2e24df8b50e28))
+* **Guild:** add flags to modify guild member ([#1571](https://github.com/discordjs/discord-api-types/issues/1571)) ([46b8cbd](https://github.com/discordjs/discord-api-types/commit/46b8cbd46f5c5331652624d74048775bd0e9ff8d))
+* mark new modal components as stable ([#1556](https://github.com/discordjs/discord-api-types/issues/1556)) ([818b899](https://github.com/discordjs/discord-api-types/commit/818b899f9dd8f93c93168550ba08976888927f77))
+* **message:** shared client themes ([#1565](https://github.com/discordjs/discord-api-types/issues/1565)) ([c3b331d](https://github.com/discordjs/discord-api-types/commit/c3b331d80a1c4b97b260584f4c9afb5f81871ba9))
+* **Rest:** add missing JSON error codes ([#1579](https://github.com/discordjs/discord-api-types/issues/1579)) ([ba01bac](https://github.com/discordjs/discord-api-types/commit/ba01bacfc073ec5b3476157a6d6f8f91836e0eb8))
+* **RESTJSONErrorCodes:** add error code `50278` ([#1587](https://github.com/discordjs/discord-api-types/issues/1587)) ([662cb0c](https://github.com/discordjs/discord-api-types/commit/662cb0cb0ac9c6f9ad93e180849476714bfceb0c))
+
+## [0.38.42](https://github.com/discordjs/discord-api-types/compare/0.38.41...0.38.42) (2026-03-09)
+
+
+### Features
+
+* mark new modal components as stable ([#1556](https://github.com/discordjs/discord-api-types/issues/1556)) ([818b899](https://github.com/discordjs/discord-api-types/commit/818b899f9dd8f93c93168550ba08976888927f77))
+
+## [0.38.41](https://github.com/discordjs/discord-api-types/compare/0.38.40...0.38.41) (2026-03-05)
+
+
+### Features
+
+* application command option allowed channel type ([#1548](https://github.com/discordjs/discord-api-types/issues/1548)) ([5ea94a6](https://github.com/discordjs/discord-api-types/commit/5ea94a6629812820174589f2ac8ebe3765548b31))
+* **voice:** add close code `4017` ([#1538](https://github.com/discordjs/discord-api-types/issues/1538)) ([1353b59](https://github.com/discordjs/discord-api-types/commit/1353b5915c1a0069a9b1c2a24fdc11256ec486e2))
+
+
+
+## [0.38.40](https://github.com/discordjs/discord-api-types/compare/0.38.39...0.38.40) (2026-02-19)
+
+
+### Bug Fixes
+
+* export missing properties and use interfaces on GatewayActivityAssets ([#1519](https://github.com/discordjs/discord-api-types/issues/1519)) ([8fd4024](https://github.com/discordjs/discord-api-types/commit/8fd402464a9db8f5341a3146cdd166d557a48510))
+
+
+### Features
+
+* mark guild member role counts endpoint as stable ([#1462](https://github.com/discordjs/discord-api-types/issues/1462)) ([2a9dfd4](https://github.com/discordjs/discord-api-types/commit/2a9dfd41db635f918a3ca905206ddde8a0d3f83f))
+
+
+
+## [0.38.39](https://github.com/discordjs/discord-api-types/compare/0.38.38...0.38.39) (2026-02-13)
+
+
+### Bug Fixes
+
+* **APIModalSubmitRadioGroupComponent:** nullable value ([#1518](https://github.com/discordjs/discord-api-types/issues/1518)) ([6f6b780](https://github.com/discordjs/discord-api-types/commit/6f6b780851124cc0aa8f06cc28abce992619ee2b))
+
+
+
+## [0.38.38](https://github.com/discordjs/discord-api-types/compare/0.38.37...0.38.38) (2026-01-29)
+
+
+### Features
+
+* radio groups and checkbox in modal ([#1495](https://github.com/discordjs/discord-api-types/issues/1495)) ([18fa946](https://github.com/discordjs/discord-api-types/commit/18fa946bdfb8e0b1537e7538ca046f1647166d1e))
+
+
+
+## [0.38.37](https://github.com/discordjs/discord-api-types/compare/0.38.36...0.38.37) (2025-12-11)
+
+
+
+## [0.38.36](https://github.com/discordjs/discord-api-types/compare/0.38.35...0.38.36) (2025-12-01)
+
+
+
+## [0.38.35](https://github.com/discordjs/discord-api-types/compare/0.38.34...0.38.35) (2025-11-27)
+
+
+### Bug Fixes
+
+* Add missing s/S support to `StyledTimestamp` ([#1439](https://github.com/discordjs/discord-api-types/issues/1439)) ([a8c28ab](https://github.com/discordjs/discord-api-types/commit/a8c28ab7289726c3f29f53c5c2468e8da400f02f))
+
+
+
+## [0.38.34](https://github.com/discordjs/discord-api-types/compare/0.38.33...0.38.34) (2025-11-17)
+
+
+### Features
+
+* add `isModalSubmitInteraction()` type guard ([#1428](https://github.com/discordjs/discord-api-types/issues/1428)) ([f883770](https://github.com/discordjs/discord-api-types/commit/f883770df6ae7ce8b1b036c7619b4ab8c4f92354))
+
+
+
+## [0.38.33](https://github.com/discordjs/discord-api-types/compare/0.38.32...0.38.33) (2025-11-09)
+
+
+### Features
+
+* **PermissionFlagsBits:** add `BypassSlowmode` ([#1427](https://github.com/discordjs/discord-api-types/issues/1427)) ([2736687](https://github.com/discordjs/discord-api-types/commit/27366872836c9f1f069fafea7114dedb62467d27))
+
+
+
+## [0.38.32](https://github.com/discordjs/discord-api-types/compare/0.38.31...0.38.32) (2025-11-03)
+
+
+### Features
+
+* **globals:** Support new s/S timestamp styles ([#1418](https://github.com/discordjs/discord-api-types/issues/1418)) ([bf4291b](https://github.com/discordjs/discord-api-types/commit/bf4291bed83272036e0cd743ba2824fc6de837e4))
+
+
+
+## [0.38.31](https://github.com/discordjs/discord-api-types/compare/0.38.30...0.38.31) (2025-10-23)
+
+
+### Bug Fixes
+
+* **APIModalInteractionResponseCallbackComponent:** remove `APIFileUploadComponent` ([#1406](https://github.com/discordjs/discord-api-types/issues/1406)) ([e37f802](https://github.com/discordjs/discord-api-types/commit/e37f802e392fdce948c2a15ae26088f8ae625793))
+* missing name and size property on APIFileComponent ([#1404](https://github.com/discordjs/discord-api-types/issues/1404)) ([7d6a934](https://github.com/discordjs/discord-api-types/commit/7d6a934f66c2a2d063bae16eb6fb323022ece192))
+* tsdoc unstable tag is block not modifier ([#1405](https://github.com/discordjs/discord-api-types/issues/1405)) ([6e5563e](https://github.com/discordjs/discord-api-types/commit/6e5563e2b727684b44e2851b09fdf5590e08a1f8))
+
+
+### Features
+
+* **APIAuditLogChange:** add some missing channel change types ([#1409](https://github.com/discordjs/discord-api-types/issues/1409)) ([ea2b922](https://github.com/discordjs/discord-api-types/commit/ea2b922d12618c54139fb37986697a1a2bd33393))
+* **GuildFeature:** add `PinPermissionMigrationComplete` ([#1407](https://github.com/discordjs/discord-api-types/issues/1407)) ([c5c0312](https://github.com/discordjs/discord-api-types/commit/c5c0312867e70aefb803f9988c46e6214a028be6))
+* publishing with OIDC ([62e5b4a](https://github.com/discordjs/discord-api-types/commit/62e5b4a95cc7d5b71384d81f96d0e583d117cee5))
+* **Webhooks:** add entitlement update and delete events ([#1408](https://github.com/discordjs/discord-api-types/issues/1408)) ([be8b372](https://github.com/discordjs/discord-api-types/commit/be8b3726630bd0b0f76615cb5d7e759a95de71e4))
+
+
+
 ## [0.38.30](https://github.com/discordjs/discord-api-types/compare/0.38.29...0.38.30) (2025-10-13)
 
 

@@ -120,6 +120,7 @@ export interface APISKU {
  * @see {@link https://discord.com/developers/docs/monetization/skus#sku-object-sku-flags}
  */
 export enum SKUFlags {
+	None = 0,
 	/**
 	 * SKU is available for purchase
 	 */
@@ -212,11 +213,11 @@ export enum SubscriptionStatus {
 	 */
 	Active,
 	/**
-	 * Subscription is active but will not renew.
-	 */
-	Ending,
-	/**
 	 * Subscription is inactive and not being charged.
 	 */
 	Inactive,
+	/**
+	 * Subscription is active but will not renew.
+	 */
+	Ending,
 }

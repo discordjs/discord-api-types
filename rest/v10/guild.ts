@@ -20,6 +20,7 @@ import type {
 	GuildDefaultMessageNotifications,
 	GuildExplicitContentFilter,
 	GuildFeature,
+	GuildMemberFlags,
 	GuildMFALevel,
 	GuildSystemChannelFlags,
 	GuildVerificationLevel,
@@ -29,6 +30,12 @@ import type {
 	APIRoleColors,
 	APIIncidentsData,
 	APIGuildChannel,
+	APIMessageSearchIndexNotReadyResponse,
+	APIMessageSearchResult,
+	MessageSearchAuthorType,
+	MessageSearchEmbedType,
+	MessageSearchHasType,
+	MessageSearchSortMode,
 } from '../../payloads/v10/index';
 import type {
 	_AddUndefinedToPossiblyUndefinedPropertiesOfInterface,
@@ -39,7 +46,7 @@ import type {
 	_StrictRequired,
 } from '../../utils/internals';
 import type { Locale } from '../common';
-import type { RESTPutAPIChannelPermissionJSONBody } from './channel';
+import type { RESTPostAPIGuildChannelForumTagJSONBody, RESTPutAPIChannelPermissionJSONBody } from './channel';
 
 export interface RESTAPIGuildCreateOverwrite extends RESTPutAPIChannelPermissionJSONBody {
 	id: number | string;
@@ -60,7 +67,6 @@ export type APIGuildChannelResolvable = RESTAPIGuildChannelResolvable;
 export type RESTAPIGuildCreatePartialChannel = _StrictPartial<
 	_DistributivePick<
 		RESTAPIGuildChannelResolvable,
-		| 'available_tags'
 		| 'bitrate'
 		| 'default_auto_archive_duration'
 		| 'default_forum_layout'
@@ -79,6 +85,10 @@ export type RESTAPIGuildCreatePartialChannel = _StrictPartial<
 	>
 > & {
 	name: string;
+	/**
+	 * The set of tags that can be used in a thread-only channel; limited to 20
+	 */
+	available_tags?: RESTPostAPIGuildChannelForumTagJSONBody[] | null | undefined;
 	id?: number | string | undefined;
 	parent_id?: number | string | null | undefined;
 	permission_overwrites?: RESTAPIGuildCreateOverwrite[] | undefined;
@@ -353,7 +363,7 @@ export type RESTPatchAPIGuildResult = APIGuild;
  * @see {@link https://discord.com/developers/docs/change-log#guild-create-deprecation}
  * @deprecated
  */
-export type RESTDeleteAPIGuildResult = never;
+export type RESTDeleteAPIGuildResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#get-guild-channels}
@@ -361,7 +371,7 @@ export type RESTDeleteAPIGuildResult = never;
 export type RESTGetAPIGuildChannelsResult = APIGuildChannel[];
 
 /**
- * @see {@link https://discord.com/developers/docs/resources/guild#create-guild-channel}
+ * @see {@link https://docs.discord.com/developers/resources/guild#create-guild-channel}
  */
 export type RESTPostAPIGuildChannelJSONBody = _DistributiveOmit<RESTAPIGuildCreatePartialChannel, 'id'>;
 
@@ -381,11 +391,11 @@ export type RESTPatchAPIGuildChannelPositionsJSONBody = {
 	/**
 	 * Sorting position of the channel
 	 */
-	position: number;
+	position?: number | null | undefined;
 	/**
 	 * Sync channel overwrites with the new parent, when moving to a new `parent_id`
 	 */
-	lock_permissions?: boolean | undefined;
+	lock_permissions?: boolean | null | undefined;
 	/**
 	 * The new parent id of this channel
 	 */
@@ -395,7 +405,7 @@ export type RESTPatchAPIGuildChannelPositionsJSONBody = {
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#modify-guild-channel-positions}
  */
-export type RESTPatchAPIGuildChannelPositionsResult = never;
+export type RESTPatchAPIGuildChannelPositionsResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#list-active-guild-threads}
@@ -406,6 +416,18 @@ export type RESTGetAPIGuildThreadsResult = APIThreadList;
  * @see {@link https://discord.com/developers/docs/resources/guild#get-guild-member}
  */
 export type RESTGetAPIGuildMemberResult = APIGuildMember;
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/guild#get-guild-member-permissions}
+ */
+export interface RESTGetAPIGuildMemberPermissionsResult {
+	/**
+	 * The computed permissions as a stringified bitfield
+	 *
+	 * @see {@link https://docs.discord.com/developers/topics/permissions#permissions-bitwise-permission-flags}
+	 */
+	permissions: Permissions;
+}
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#list-guild-members}
@@ -522,12 +544,165 @@ export interface RESTPatchAPIGuildMemberJSONBody {
 	 * Timestamp of when the time out will be removed; until then, they cannot interact with the guild
 	 */
 	communication_disabled_until?: string | null | undefined;
+	/**
+	 * Guild member flags (only {@link GuildMemberFlags.BypassesVerification} can be set)
+	 *
+	 * Requires `MANAGE_GUILD` or `MANAGE_ROLES` permission, or all of `MODERATE_MEMBERS`, `KICK_MEMBERS`, and `BAN_MEMBERS` permissions
+	 *
+	 * @see {@link https://discord.com/developers/docs/resources/guild#guild-member-object-guild-member-flags}
+	 */
+	flags?: GuildMemberFlags | undefined;
 }
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#add-guild-member}
  */
 export type RESTPatchAPIGuildMemberResult = APIGuildMember;
+
+/**
+ * Returns a list of messages without the `reactions` key that match a search query in the guild. Requires the `READ_MESSAGE_HISTORY` permission.
+ *
+ * @remarks The Search Guild Messages endpoint is restricted according to whether the `MESSAGE_CONTENT` Privileged Intent is enabled for your application.
+ *
+ * If the entity you are searching is not yet indexed, the endpoint will return a 202 accepted response. The response body will not contain any search results, and will look similar to an error response:
+ * ```json
+ * {
+ *   "message": "Index not yet available. Try again later",
+ *   "code": 110000,
+ *   "documents_indexed": 0,
+ *   "retry_after": 2
+ * }
+ * ```
+ *
+ * Due to speed optimizations, search may return slightly fewer results than the limit specified when messages have not been accessed for a long time.
+ * Clients should not rely on the length of the `messages` array to paginate results.
+ *
+ * Additionally, when messages are actively being created or deleted, the `total_results` field may not be accurate.
+ * @see {@link https://docs.discord.com/developers/resources/message#search-guild-messages}
+ */
+export interface RESTGetAPIGuildMessagesSearchQuery {
+	/**
+	 * Max number of messages to return (1-25)
+	 *
+	 * @defaultValue `25`
+	 */
+	limit?: number;
+	/**
+	 * Number to offset the returned messages by (max 9975)
+	 */
+	offset?: number;
+	/**
+	 * Get messages before this message ID
+	 */
+	max_id?: Snowflake;
+	/**
+	 * Get messages after this message ID
+	 */
+	min_id?: Snowflake;
+	/**
+	 * Max number of words to skip between matching tokens in the search `content` (max 100)
+	 *
+	 * @defaultValue `2`
+	 */
+	slop?: number;
+	/**
+	 * Filter messages by content (max 1024 characters)
+	 */
+	content?: string;
+	/**
+	 * Filter messages by these channels (max 500)
+	 */
+	channel_id?: Snowflake[];
+	/**
+	 * Filter messages by author type
+	 *
+	 * @remarks All types can be negated by prefixing them with `-`, which means results will not include messages that match the type.
+	 * @see {@link https://docs.discord.com/developers/resources/message#search-guild-messages-author-types}
+	 */
+	author_type?: MessageSearchAuthorType[];
+	/**
+	 * Filter messages by these authors (max 100)
+	 */
+	author_id?: Snowflake[];
+	/**
+	 * Filter messages that mention these users (max 100)
+	 */
+	mentions?: Snowflake[];
+	/**
+	 * Filter messages that mention these roles (max 100)
+	 */
+	mentions_role_id?: Snowflake[];
+	/**
+	 * Filter messages that do or do not mention `@everyone`
+	 */
+	mention_everyone?: boolean;
+	/**
+	 * Filter messages that reply to these users (max 100)
+	 */
+	replied_to_user_id?: Snowflake[];
+	/**
+	 * Filter messages that reply to these messages (max 100)
+	 */
+	replied_to_message_id?: Snowflake[];
+	/**
+	 * Filter messages by whether they are or are not pinned
+	 */
+	pinned?: boolean;
+	/**
+	 * Filter messages by whether or not they have specific things
+	 *
+	 * @remarks All types can be negated by prefixing them with `-`, which means results will not include messages that match the type.
+	 * @see {@link https://docs.discord.com/developers/resources/message#search-guild-messages-search-has-types}
+	 */
+	has?: MessageSearchHasType[];
+	/**
+	 * Filter messages by embed type
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/message#search-guild-messages-search-embed-types}
+	 */
+	embed_type?: MessageSearchEmbedType[];
+	/**
+	 * Filter messages by embed provider (case-sensitive, e.g. `Tenor`) (max 256 characters, max 100)
+	 */
+	embed_provider?: string[];
+	/**
+	 * Filter messages by link hostname (e.g. `discordapp.com`) (max 256 characters, max 100)
+	 */
+	link_hostname?: string[];
+	/**
+	 * Filter messages by attachment filename (max 1024 characters, max 100)
+	 */
+	attachment_filename?: string[];
+	/**
+	 * Filter messages by attachment extension (e.g. `txt`) (max 256 characters, max 100)
+	 */
+	attachment_extension?: string[];
+	/**
+	 * The sorting algorithm to use
+	 *
+	 * @remarks Sort order is not respected when sorting by relevance.
+	 * @see {@link https://docs.discord.com/developers/resources/message#search-guild-messages-search-sort-modes}
+	 */
+	sort_by?: MessageSearchSortMode;
+	/**
+	 * The direction to sort (`asc` or `desc`)
+	 *
+	 * @defaultValue `'desc'`
+	 * @remarks Sort order is not respected when sorting by relevance.
+	 */
+	sort_order?: 'asc' | 'desc';
+	/**
+	 * Whether to include results from age-restricted channels
+	 *
+	 * @defaultValue `false`
+	 */
+	include_nsfw?: boolean;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/resources/message#search-guild-messages-response-body}
+ */
+export type RESTGetAPIGuildMessagesSearchResult = APIMessageSearchIndexNotReadyResponse | APIMessageSearchResult;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#modify-current-user-nick}
@@ -581,17 +756,17 @@ export type RESTPatchAPICurrentGuildMemberResult = APIGuildMember;
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#add-guild-member-role}
  */
-export type RESTPutAPIGuildMemberRoleResult = never;
+export type RESTPutAPIGuildMemberRoleResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#remove-guild-member-role}
  */
-export type RESTDeleteAPIGuildMemberRoleResult = never;
+export type RESTDeleteAPIGuildMemberRoleResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#remove-guild-member}
  */
-export type RESTDeleteAPIGuildMemberResult = never;
+export type RESTDeleteAPIGuildMemberResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#get-guild-bans}
@@ -642,12 +817,12 @@ export interface RESTPutAPIGuildBanJSONBody {
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#create-guild-ban}
  */
-export type RESTPutAPIGuildBanResult = never;
+export type RESTPutAPIGuildBanResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#remove-guild-ban}
  */
-export type RESTDeleteAPIGuildBanResult = never;
+export type RESTDeleteAPIGuildBanResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#bulk-guild-ban}
@@ -750,7 +925,7 @@ export type RESTPatchAPIGuildRolePositionsJSONBody = {
 	/**
 	 * Sorting position of the role
 	 */
-	position?: number | undefined;
+	position?: number | null | undefined;
 }[];
 
 /**
@@ -804,6 +979,18 @@ export interface RESTPatchAPIGuildRoleJSONBody {
 export type RESTGetAPIGuildRoleResult = APIRole;
 
 /**
+ * @see {@link https://docs.discord.com/developers/resources/guild#get-guild-role-permissions}
+ */
+export interface RESTGetAPIGuildRolePermissionsResult {
+	/**
+	 * The computed permissions as a stringified bitfield
+	 *
+	 * @see {@link https://docs.discord.com/developers/topics/permissions#permissions-bitwise-permission-flags}
+	 */
+	permissions: Permissions;
+}
+
+/**
  * @see {@link https://discord.com/developers/docs/resources/guild#modify-guild-role}
  */
 export type RESTPatchAPIGuildRoleResult = APIRole;
@@ -811,14 +998,22 @@ export type RESTPatchAPIGuildRoleResult = APIRole;
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#delete-guild-role}
  */
-export type RESTDeleteAPIGuildRoleResult = never;
+export type RESTDeleteAPIGuildRoleResult = undefined;
+
+/**
+ * A record mapping role IDs to the number of members that have that role.
+ *
+ * @remarks This does not include the `@everyone` role.
+ * @see {@link https://discord.com/developers/docs/resources/guild#get-guild-role-member-counts}
+ */
+export type RESTGetAPIGuildRoleMemberCountsResult = Record<Snowflake, number>;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#get-guild-prune-count}
  */
 export interface RESTGetAPIGuildPruneCountQuery {
 	/**
-	 * Number of days to count prune for (1 or more)
+	 * Number of days to count prune for (1-30)
 	 *
 	 * @defaultValue `7`
 	 */
@@ -846,7 +1041,7 @@ export interface RESTGetAPIGuildPruneCountResult {
  */
 export interface RESTPostAPIGuildPruneJSONBody {
 	/**
-	 * Number of days to count prune for (1 or more)
+	 * Number of days to count prune for (1-30)
 	 *
 	 * @defaultValue `7`
 	 */
@@ -888,7 +1083,7 @@ export type RESTGetAPIGuildIntegrationsResult = APIGuildIntegration[];
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#delete-guild-integration}
  */
-export type RESTDeleteAPIGuildIntegrationResult = never;
+export type RESTDeleteAPIGuildIntegrationResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/guild#get-guild-widget-settings}
@@ -999,7 +1194,8 @@ export type RESTPutAPIGuildOnboardingJSONBody = _AddUndefinedToPossiblyUndefined
 };
 
 export interface RESTAPIGuildOnboardingPrompt
-	extends _AddUndefinedToPossiblyUndefinedPropertiesOfInterface<
+	extends
+		_AddUndefinedToPossiblyUndefinedPropertiesOfInterface<
 			Partial<Omit<APIGuildOnboardingPrompt, 'guild_id' | 'id' | 'options' | 'title'>>
 		>,
 		Pick<APIGuildOnboardingPrompt, 'id' | 'title'> {
@@ -1015,7 +1211,8 @@ export interface RESTAPIGuildOnboardingPrompt
 export type RESTAPIModifyGuildOnboardingPromptData = RESTAPIGuildOnboardingPrompt;
 
 export interface RESTAPIGuildOnboardingPromptOption
-	extends _AddUndefinedToPossiblyUndefinedPropertiesOfInterface<
+	extends
+		_AddUndefinedToPossiblyUndefinedPropertiesOfInterface<
 			Partial<Omit<APIGuildOnboardingPromptOption, 'emoji' | 'guild_id' | 'title'>>
 		>,
 		Pick<APIGuildOnboardingPromptOption, 'title'> {

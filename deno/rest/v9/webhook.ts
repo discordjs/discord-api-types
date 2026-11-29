@@ -89,12 +89,12 @@ export type RESTPatchAPIWebhookWithTokenResult = RESTGetAPIWebhookWithTokenResul
 /**
  * @see {@link https://discord.com/developers/docs/resources/webhook#delete-webhook}
  */
-export type RESTDeleteAPIWebhookResult = never;
+export type RESTDeleteAPIWebhookResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/webhook#delete-webhook-with-token}
  */
-export type RESTDeleteAPIWebhookWithTokenResult = never;
+export type RESTDeleteAPIWebhookWithTokenResult = undefined;
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/webhook#execute-webhook}
@@ -119,13 +119,13 @@ export interface RESTPostAPIWebhookWithTokenJSONBody {
 	/**
 	 * Embedded `rich` content
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/channel#embed-object}
+	 * @see {@link https://discord.com/developers/docs/resources/message#embed-object}
 	 */
 	embeds?: APIEmbed[] | undefined;
 	/**
 	 * Allowed mentions for the message
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/channel#allowed-mentions-object}
+	 * @see {@link https://discord.com/developers/docs/resources/message#allowed-mentions-object}
 	 */
 	allowed_mentions?: APIAllowedMentions | undefined;
 	/**
@@ -137,7 +137,7 @@ export interface RESTPostAPIWebhookWithTokenJSONBody {
 	 */
 	components?: APIMessageTopLevelComponent[] | undefined;
 	/**
-	 * Attachment objects with filename and description
+	 * Metadata for the attachments
 	 */
 	attachments?: RESTAPIAttachment[] | undefined;
 	/**
@@ -201,7 +201,7 @@ export interface RESTPostAPIWebhookWithTokenQuery {
 /**
  * @see {@link https://discord.com/developers/docs/resources/webhook#execute-webhook}
  */
-export type RESTPostAPIWebhookWithTokenResult = never;
+export type RESTPostAPIWebhookWithTokenResult = undefined;
 
 /**
  * Received when a call to https://discord.com/developers/docs/resources/webhook#execute-webhook receives
@@ -219,7 +219,7 @@ export type RESTPostAPIWebhookWithTokenSlackQuery = Pick<RESTPostAPIWebhookWithT
 /**
  * @see {@link https://discord.com/developers/docs/resources/webhook#execute-slackcompatible-webhook}
  */
-export type RESTPostAPIWebhookWithTokenSlackResult = never;
+export type RESTPostAPIWebhookWithTokenSlackResult = undefined;
 
 /**
  * Received when a call to https://discord.com/developers/docs/resources/webhook#execute-webhook receives
@@ -237,7 +237,7 @@ export type RESTPostAPIWebhookWithTokenGitHubQuery = Pick<RESTPostAPIWebhookWith
 /**
  * @see {@link https://discord.com/developers/docs/resources/webhook#execute-githubcompatible-webhook}
  */
-export type RESTPostAPIWebhookWithTokenGitHubResult = never;
+export type RESTPostAPIWebhookWithTokenGitHubResult = undefined;
 
 /**
  * Received when a call to https://discord.com/developers/docs/resources/webhook#execute-webhook receives
@@ -256,7 +256,7 @@ export type RESTGetAPIWebhookWithTokenMessageResult = APIMessage;
  * @see {@link https://discord.com/developers/docs/resources/webhook#get-webhook-message-query-string-params}
  */
 export interface RESTGetAPIWebhookWithTokenMessageQuery {
-	thread_id?: string;
+	thread_id?: Snowflake;
 }
 
 /**
@@ -268,11 +268,11 @@ export type RESTPatchAPIWebhookWithTokenMessageJSONBody = _AddUndefinedToPossibl
 	>
 > & {
 	/**
-	 * Attached files to keep
+	 * Attached files to keep and their metadata
 	 *
 	 * Starting with API v10, the `attachments` array must contain all attachments that should be present after edit, including **retained and new** attachments provided in the request body.
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/message#attachment-object-attachment-structure}
+	 * @see {@link https://docs.discord.com/developers/resources/message#attachment-object-attachment-request-structure}
 	 */
 	attachments?: RESTAPIAttachment[] | undefined;
 	/**
@@ -310,6 +310,13 @@ export type RESTPatchAPIWebhookWithTokenMessageQuery = Pick<
 export type RESTPatchAPIWebhookWithTokenMessageResult = APIMessage;
 
 /**
+ * @see {@link https://docs.discord.com/developers/resources/webhook#delete-webhook-message-query-string-params}
+ */
+export interface RESTDeleteAPIWebhookWithTokenMessageQuery {
+	thread_id?: Snowflake;
+}
+
+/**
  * @see {@link https://discord.com/developers/docs/resources/webhook#delete-webhook-message}
  */
-export type RESTDeleteAPIWebhookWithTokenMessageResult = never;
+export type RESTDeleteAPIWebhookWithTokenMessageResult = undefined;

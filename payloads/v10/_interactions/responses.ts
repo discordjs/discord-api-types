@@ -90,11 +90,17 @@ export enum InteractionResponseType {
 	 */
 	DeferredChannelMessageWithSource,
 	/**
-	 * ACK a button interaction and update it to a loading state
+	 * ACK a component or modal submit interaction and update it to a loading state
+	 *
+	 * @remarks
+	 * Only valid for component-based and modal submit interactions
 	 */
 	DeferredMessageUpdate,
 	/**
-	 * ACK a button interaction and edit the message to which the button was attached
+	 * ACK a component or modal submit interaction and edit the message to which the component was attached
+	 *
+	 * @remarks
+	 * Only valid for component-based and modal submit interactions
 	 */
 	UpdateMessage,
 	/**
@@ -132,9 +138,7 @@ export interface APICommandAutocompleteInteractionResponseCallbackData {
 }
 
 export type APIModalInteractionResponseCallbackComponent =
-	| APIActionRowComponent<APIComponentInModalActionRow>
-	| APILabelComponent
-	| APITextDisplayComponent;
+	APIActionRowComponent<APIComponentInModalActionRow> | APILabelComponent | APITextDisplayComponent;
 
 /**
  * @see {@link https://discord.com/developers/docs/interactions/receiving-and-responding#interaction-response-object-modal}
@@ -145,7 +149,7 @@ export interface APIModalInteractionResponseCallbackData {
 	 */
 	custom_id: string;
 	/**
-	 * The title of the popup modal
+	 * The title of the popup modal, max 45 characters
 	 */
 	title: string;
 	/**

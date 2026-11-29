@@ -128,11 +128,11 @@ export interface APIWebhook {
 	/**
 	 * The guild id this webhook is for
 	 */
-	guild_id?: Snowflake;
+	guild_id?: Snowflake | null;
 	/**
 	 * The channel id this webhook is for
 	 */
-	channel_id: Snowflake;
+	channel_id: Snowflake | null;
 	/**
 	 * The user this webhook was created by (not returned when getting a webhook with its token)
 	 *
@@ -174,7 +174,7 @@ export interface APIWebhook {
  */
 export type APIWebhookEvent =
 	| APIWebhookEventBase<ApplicationWebhookType.Event, APIWebhookEventBody>
-	| APIWebhookEventBase<ApplicationWebhookType.Ping, never>;
+	| APIWebhookEventBase<ApplicationWebhookType.Ping, undefined>;
 
 /**
  * @see {@link https://discord.com/developers/docs/events/webhook-events#event-body-object}
@@ -236,14 +236,8 @@ export interface APIWebhookEventApplicationDeauthorizedData {
 
 export type APIWebhookEventEntitlementCreateData = APIEntitlement;
 
-/**
- * @unstable
- */
 export type APIWebhookEventEntitlementDeleteData = APIEntitlement;
 
-/**
- * @unstable
- */
 export type APIWebhookEventEntitlementUpdateData = APIEntitlement;
 
 export type APIWebhookEventGameDirectMessageCreateData =
@@ -300,7 +294,7 @@ export interface APIWebhookEventLobbyMessageDeleteData {
 
 export type APIWebhookEventLobbyMessageUpdateData = APILobbyMessage;
 
-export type APIWebhookEventQuestUserEnrollmentData = never;
+export type APIWebhookEventQuestUserEnrollmentData = undefined;
 
 export interface APIWebhookEventBase<Type extends ApplicationWebhookType, Event> {
 	/**
@@ -368,14 +362,10 @@ export enum ApplicationWebhookEventType {
 	EntitlementCreate = 'ENTITLEMENT_CREATE',
 	/**
 	 * Entitlement was updated
-	 *
-	 * @unstable This event is not yet documented but can be enabled from the developer portal
 	 */
 	EntitlementUpdate = 'ENTITLEMENT_UPDATE',
 	/**
 	 * Entitlement was deleted
-	 *
-	 * @unstable This event is not yet documented but can be enabled from the developer portal
 	 */
 	EntitlementDelete = 'ENTITLEMENT_DELETE',
 	/**

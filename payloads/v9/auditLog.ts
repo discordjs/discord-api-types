@@ -20,9 +20,12 @@ import type {
 import type {
 	APIGuildIntegration,
 	APIGuildIntegrationType,
+	APIGuildOnboardingPrompt,
+	APIGuildOnboardingPromptOption,
 	GuildDefaultMessageNotifications,
 	GuildExplicitContentFilter,
 	GuildMFALevel,
+	GuildOnboardingMode,
 	GuildSystemChannelFlags,
 	GuildVerificationLevel,
 	IntegrationExpireBehavior,
@@ -150,6 +153,7 @@ export enum AuditLogEvent {
 	ChannelOverwriteCreate,
 	ChannelOverwriteUpdate,
 	ChannelOverwriteDelete,
+	ChannelPositionUpdate,
 
 	MemberKick = 20,
 	MemberPrune,
@@ -164,6 +168,7 @@ export enum AuditLogEvent {
 	RoleCreate = 30,
 	RoleUpdate,
 	RoleDelete,
+	RolePositionUpdate,
 
 	InviteCreate = 40,
 	InviteUpdate,
@@ -226,6 +231,8 @@ export enum AuditLogEvent {
 
 	HomeSettingsCreate = 190,
 	HomeSettingsUpdate,
+	VoiceChannelStatusCreate,
+	VoiceChannelStatusDelete,
 }
 
 /**
@@ -282,6 +289,8 @@ export interface APIAuditLogOptions {
 	 * - AUTO_MODERATION_FLAG_TO_CHANNEL
 	 * - AUTO_MODERATION_USER_COMMUNICATION_DISABLED
 	 * - AUTO_MODERATION_QUARANTINE_USER
+	 * - VOICE_CHANNEL_STATUS_CREATE
+	 * - VOICE_CHANNEL_STATUS_DELETE
 	 */
 	channel_id?: Snowflake;
 
@@ -302,6 +311,8 @@ export interface APIAuditLogOptions {
 	 * - MESSAGE_BULK_DELETE
 	 * - MEMBER_DISCONNECT
 	 * - MEMBER_MOVE
+	 * - CHANNEL_POSITION_UPDATE
+	 * - ROLE_POSITION_UPDATE
 	 */
 	count?: string;
 
@@ -347,6 +358,20 @@ export interface APIAuditLogOptions {
 	 * - MEMBER_ROLE_UPDATE
 	 */
 	integration_type?: APIGuildIntegrationType;
+	/**
+	 * ID of the app whose permissions were targeted
+	 *
+	 * Present from:
+	 * - APPLICATION_COMMAND_PERMISSION_UPDATE
+	 */
+	application_id?: Snowflake;
+	/**
+	 * The new voice channel status
+	 *
+	 * Present from:
+	 * - VOICE_CHANNEL_STATUS_CREATE
+	 */
+	status?: string;
 }
 
 export enum AuditLogOptionsType {
@@ -381,6 +406,7 @@ export type APIAuditLogChange =
 	| APIAuditLogChangeKeyCommunicationDisabledUntil
 	| APIAuditLogChangeKeyDeaf
 	| APIAuditLogChangeKeyDefaultAutoArchiveDuration
+	| APIAuditLogChangeKeyDefaultChannelIds
 	| APIAuditLogChangeKeyDefaultMessageNotifications
 	| APIAuditLogChangeKeyDefaultReactionEmoji
 	| APIAuditLogChangeKeyDefaultThreadRateLimitPerUser
@@ -405,6 +431,7 @@ export type APIAuditLogChange =
 	| APIAuditLogChangeKeyIconHash
 	| APIAuditLogChangeKeyId
 	| APIAuditLogChangeKeyImageHash
+	| APIAuditLogChangeKeyInOnboarding
 	| APIAuditLogChangeKeyInviterId
 	| APIAuditLogChangeKeyLocation
 	| APIAuditLogChangeKeyLocked
@@ -412,10 +439,12 @@ export type APIAuditLogChange =
 	| APIAuditLogChangeKeyMaxUses
 	| APIAuditLogChangeKeyMentionable
 	| APIAuditLogChangeKeyMFALevel
+	| APIAuditLogChangeKeyMode
 	| APIAuditLogChangeKeyMute
 	| APIAuditLogChangeKeyName
 	| APIAuditLogChangeKeyNick
 	| APIAuditLogChangeKeyNSFW
+	| APIAuditLogChangeKeyOptions
 	| APIAuditLogChangeKeyOwnerId
 	| APIAuditLogChangeKeyPermissionOverwrites
 	| APIAuditLogChangeKeyPermissions
@@ -423,14 +452,17 @@ export type APIAuditLogChange =
 	| APIAuditLogChangeKeyPreferredLocale
 	| APIAuditLogChangeKeyPremiumProgressBarEnabled
 	| APIAuditLogChangeKeyPrivacyLevel
+	| APIAuditLogChangeKeyPrompts
 	| APIAuditLogChangeKeyPruneDeleteDays
 	| APIAuditLogChangeKeyPublicUpdatesChannelId
 	| APIAuditLogChangeKeyRateLimitPerUser
 	| APIAuditLogChangeKeyRecurrenceRule
 	| APIAuditLogChangeKeyRegion
+	| APIAuditLogChangeKeyRequired
 	| APIAuditLogChangeKeyRTCRegion
 	| APIAuditLogChangeKeyRulesChannelId
 	| APIAuditLogChangeKeySafetyAlertsChannelId
+	| APIAuditLogChangeKeySingleSelect
 	| APIAuditLogChangeKeySoundId
 	| APIAuditLogChangeKeySplashHash
 	| APIAuditLogChangeKeyStatus
@@ -438,6 +470,7 @@ export type APIAuditLogChange =
 	| APIAuditLogChangeKeySystemChannelId
 	| APIAuditLogChangeKeyTags
 	| APIAuditLogChangeKeyTemporary
+	| APIAuditLogChangeKeyTitle
 	| APIAuditLogChangeKeyTopic
 	| APIAuditLogChangeKeyTriggerMetadata
 	| APIAuditLogChangeKeyTriggerType
@@ -944,6 +977,46 @@ export type APIAuditLogChangeKeyEmojiName = APIAuditLogChangeData<'emoji_name', 
  * Returned when a sounboard is created
  */
 export type APIAuditLogChangeKeyUserId = APIAuditLogChangeData<'user_id', Snowflake>;
+
+/**
+ * Returned when a guild's onboarding default channels are changed
+ */
+export type APIAuditLogChangeKeyDefaultChannelIds = APIAuditLogChangeData<'default_channel_ids', Snowflake[]>;
+
+/**
+ * Returned when a guild's onboarding mode is changed
+ */
+export type APIAuditLogChangeKeyMode = APIAuditLogChangeData<'mode', GuildOnboardingMode>;
+
+/**
+ * Returned when a guild's onboarding prompts are changed
+ */
+export type APIAuditLogChangeKeyPrompts = APIAuditLogChangeData<'prompts', APIGuildOnboardingPrompt[]>;
+
+/**
+ * Returned when an onboarding prompt's options are changed
+ */
+export type APIAuditLogChangeKeyOptions = APIAuditLogChangeData<'options', APIGuildOnboardingPromptOption[]>;
+
+/**
+ * Returned when an onboarding prompt's title is changed
+ */
+export type APIAuditLogChangeKeyTitle = APIAuditLogChangeData<'title', string>;
+
+/**
+ * Returned when an onboarding prompt's single select setting is changed
+ */
+export type APIAuditLogChangeKeySingleSelect = APIAuditLogChangeData<'single_select', boolean>;
+
+/**
+ * Returned when an onboarding prompt's required setting is changed
+ */
+export type APIAuditLogChangeKeyRequired = APIAuditLogChangeData<'required', boolean>;
+
+/**
+ * Returned when an onboarding prompt's presence in the onboarding flow is changed
+ */
+export type APIAuditLogChangeKeyInOnboarding = APIAuditLogChangeData<'in_onboarding', boolean>;
 
 export interface APIAuditLogChangeData<K extends string, D> {
 	key: K;

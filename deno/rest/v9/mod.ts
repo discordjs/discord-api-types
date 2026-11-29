@@ -3,6 +3,7 @@ import { urlSafeCharacters } from '../../utils/internals.ts';
 
 export * from '../common.ts';
 export type * from './application.ts';
+export type * from './applicationIdentityProfile.ts';
 export type * from './auditLog.ts';
 export type * from './autoModeration.ts';
 export * from './channel.ts';
@@ -11,7 +12,8 @@ export type * from './gateway.ts';
 export type * from './guild.ts';
 export type * from './guildScheduledEvent.ts';
 export type * from './interactions.ts';
-export type * from './invite.ts';
+export * from './invite.ts';
+export type * from './lobby.ts';
 export * from './monetization.ts';
 export type * from './oauth2.ts';
 export type * from './poll.ts';
@@ -158,6 +160,22 @@ export const Routes = {
 
 	/**
 	 * Route for:
+	 * - GET `/channels/{channel.id}/permissions/member/{user.id}`
+	 */
+	channelPermissionsMember(channelId: Snowflake, userId: Snowflake) {
+		return `/channels/${channelId}/permissions/member/${userId}` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - GET `/channels/{channel.id}/permissions/role/{role.id}`
+	 */
+	channelPermissionsRole(channelId: Snowflake, roleId: Snowflake) {
+		return `/channels/${channelId}/permissions/role/${roleId}` as const;
+	},
+
+	/**
+	 * Route for:
 	 * - GET  `/channels/{channel.id}/invites`
 	 * - POST `/channels/{channel.id}/invites`
 	 */
@@ -226,6 +244,14 @@ export const Routes = {
 	 */
 	channelRecipient(channelId: Snowflake, userId: Snowflake) {
 		return `/channels/${channelId}/recipients/${userId}` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - PUT `/channels/{channel.id}/voice-status`
+	 */
+	channelVoiceStatus(channelId: Snowflake) {
+		return `/channels/${channelId}/voice-status` as const;
 	},
 
 	/**
@@ -299,6 +325,14 @@ export const Routes = {
 
 	/**
 	 * Route for:
+	 * - GET `/guilds/{guild.id}/permissions/member/{user.id}`
+	 */
+	guildPermissionsMember(guildId: Snowflake, userId: Snowflake) {
+		return `/guilds/${guildId}/permissions/member/${userId}` as const;
+	},
+
+	/**
+	 * Route for:
 	 * - GET `/guilds/{guild.id}/members`
 	 */
 	guildMembers(guildId: Snowflake) {
@@ -311,6 +345,14 @@ export const Routes = {
 	 */
 	guildMembersSearch(guildId: Snowflake) {
 		return `/guilds/${guildId}/members/search` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - GET `/guilds/{guild.id}/messages/search`
+	 */
+	guildMessagesSearch(guildId: Snowflake) {
+		return `/guilds/${guildId}/messages/search` as const;
 	},
 
 	/**
@@ -378,6 +420,22 @@ export const Routes = {
 	 */
 	guildRole(guildId: Snowflake, roleId: Snowflake) {
 		return `/guilds/${guildId}/roles/${roleId}` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - GET `/guilds/{guild.id}/permissions/role/{role.id}`
+	 */
+	guildPermissionsRole(guildId: Snowflake, roleId: Snowflake) {
+		return `/guilds/${guildId}/permissions/role/${roleId}` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - GET `/guilds/{guild.id}/roles/member-counts`
+	 */
+	guildRoleMemberCounts(guildId: Snowflake) {
+		return `/guilds/${guildId}/roles/member-counts` as const;
 	},
 
 	/**
@@ -465,6 +523,48 @@ export const Routes = {
 
 	/**
 	 * Route for:
+	 * - GET `/invites/{invite.code}/target-users`
+	 * - PUT `/invites/{invite.code}/target-users`
+	 */
+	inviteTargetUsers(code: string) {
+		return `/invites/${code}/target-users` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - PUT    `/invites/{invite.code}/target-users/{user.id}`
+	 * - DELETE `/invites/{invite.code}/target-users/{user.id}`
+	 */
+	inviteTargetUser(code: string, userId: Snowflake) {
+		return `/invites/${code}/target-users/${userId}` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - POST `/invites/{invite.code}/target-users/bulk-add`
+	 */
+	inviteTargetUsersBulkAdd(code: string) {
+		return `/invites/${code}/target-users/bulk-add` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - POST `/invites/{invite.code}/target-users/bulk-delete`
+	 */
+	inviteTargetUsersBulkDelete(code: string) {
+		return `/invites/${code}/target-users/bulk-delete` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - GET `/invites/{invite.code}/target-users/job-status`
+	 */
+	inviteTargetUsersJobStatus(code: string) {
+		return `/invites/${code}/target-users/job-status` as const;
+	},
+
+	/**
+	 * Route for:
 	 * - GET  `/guilds/templates/{template.code}`
 	 * - POST `/guilds/templates/{template.code}` (**deprecated**)
 	 */
@@ -520,8 +620,7 @@ export const Routes = {
 		parts.push('threads');
 
 		return parts.join('/') as
-			| `/channels/${Snowflake}/messages/${Snowflake}/threads`
-			| `/channels/${Snowflake}/threads`;
+			`/channels/${Snowflake}/messages/${Snowflake}/threads` | `/channels/${Snowflake}/threads`;
 	},
 
 	/**
@@ -546,8 +645,7 @@ export const Routes = {
 		else parts.push('active');
 
 		return parts.join('/') as
-			| `/channels/${Snowflake}/threads/active`
-			| `/channels/${Snowflake}/threads/archived/${'private' | 'public'}`;
+			`/channels/${Snowflake}/threads/active` | `/channels/${Snowflake}/threads/archived/${'private' | 'public'}`;
 	},
 
 	/**
@@ -573,8 +671,7 @@ export const Routes = {
 		if (userId) parts.push(userId);
 
 		return parts.join('/') as
-			| `/channels/${Snowflake}/thread-members/${Snowflake | '@me'}`
-			| `/channels/${Snowflake}/thread-members`;
+			`/channels/${Snowflake}/thread-members/${Snowflake | '@me'}` | `/channels/${Snowflake}/thread-members`;
 	},
 
 	/**
@@ -591,8 +688,9 @@ export const Routes = {
 
 	/**
 	 * Route for:
-	 * - GET `/users/@me/applications/{application.id}/role-connection`
-	 * - PUT `/users/@me/applications/{application.id}/role-connection`
+	 * - GET    `/users/@me/applications/{application.id}/role-connection`
+	 * - PUT    `/users/@me/applications/{application.id}/role-connection`
+	 * - DELETE `/users/@me/applications/{application.id}/role-connection`
 	 */
 	userApplicationRoleConnection(applicationId: Snowflake) {
 		return `/users/@me/applications/${applicationId}/role-connection` as const;
@@ -839,6 +937,9 @@ export const Routes = {
 	 * Route for:
 	 * - GET `/applications/{application.id}/guilds/{guild.id}/commands/permissions`
 	 * - PUT `/applications/{application.id}/guilds/{guild.id}/commands/permissions`
+	 *
+	 * @remarks The PUT endpoint has been disabled with updates to command permissions (Permissions v2).
+	 * Use {@link Routes.applicationCommandPermissions} to edit each application command's permissions instead.
 	 */
 	guildApplicationCommandsPermissions(applicationId: Snowflake, guildId: Snowflake) {
 		return `/applications/${applicationId}/guilds/${guildId}/commands/permissions` as const;
@@ -988,6 +1089,14 @@ export const Routes = {
 
 	/**
 	 * Route for:
+	 * - GET `/applications/{application.id}/activity-instances/{instance_id}`
+	 */
+	applicationActivityInstance(applicationId: Snowflake, instanceId: string) {
+		return `/applications/${applicationId}/activity-instances/${instanceId}` as const;
+	},
+
+	/**
+	 * Route for:
 	 * - GET `/applications/{application.id}/entitlements`
 	 * - POST `/applications/{application.id}/entitlements`
 	 */
@@ -1097,10 +1206,125 @@ export const Routes = {
 	guildSoundboardSound(guildId: Snowflake, soundId: Snowflake) {
 		return `/guilds/${guildId}/soundboard-sounds/${soundId}` as const;
 	},
+
+	/**
+	 * Routes for:
+	 * - GET `/applications/{application.id}/users/{user.id}/identities/{provider_issued_user_id}/profile`
+	 * - PATCH `/applications/{application.id}/users/{user.id}/identities/{provider_issued_user_id}/profile`
+	 */
+	applicationUserIdentityProfile(applicationId: Snowflake, userId: Snowflake, providerIssuedUserId: string) {
+		return `/applications/${applicationId}/users/${userId}/identities/${providerIssuedUserId}/profile` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - GET `/users/{user.id}/application-identities/{application.id}`
+	 */
+	userApplicationIdentities(userId: Snowflake, applicationId: Snowflake) {
+		return `/users/${userId}/application-identities/${applicationId}` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - GET `/applications/{application.id}/application-identities/{provider_type}/{provider_issued_user_id}`
+	 */
+	applicationIdentities(applicationId: Snowflake, providerType: string, providerIssuedUserId: string) {
+		return `/applications/${applicationId}/application-identities/${providerType}/${providerIssuedUserId}` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - POST `/users/{user.id}/application-identities/{application.id}/{provider_type}/{provider_issued_user_id}/delete`
+	 */
+	userApplicationIdentityDelete(
+		userId: Snowflake,
+		applicationId: Snowflake,
+		providerType: string,
+		providerIssuedUserId: string,
+	) {
+		return `/users/${userId}/application-identities/${applicationId}/${providerType}/${providerIssuedUserId}/delete` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - POST `/lobbies`
+	 * - PUT  `/lobbies`
+	 */
+	lobbies() {
+		return '/lobbies' as const;
+	},
+
+	/**
+	 * Route for:
+	 * - GET    `/lobbies/{lobby.id}`
+	 * - PATCH  `/lobbies/{lobby.id}`
+	 * - DELETE `/lobbies/{lobby.id}`
+	 */
+	lobby(lobbyId: Snowflake) {
+		return `/lobbies/${lobbyId}` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - PUT    `/lobbies/{lobby.id}/members/{user.id}`
+	 * - DELETE `/lobbies/{lobby.id}/members/@me`
+	 * - DELETE `/lobbies/{lobby.id}/members/{user.id}`
+	 *
+	 * @param lobbyId - The lobby ID
+	 * @param userId - The user ID, defaulted to `@me`
+	 */
+	lobbyMember(lobbyId: Snowflake, userId: Snowflake | '@me' = '@me') {
+		return `/lobbies/${lobbyId}/members/${userId}` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - POST `/lobbies/{lobby.id}/members/bulk`
+	 */
+	lobbyMembersBulk(lobbyId: Snowflake) {
+		return `/lobbies/${lobbyId}/members/bulk` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - POST `/lobbies/{lobby.id}/members/@me/invites`
+	 * - POST `/lobbies/{lobby.id}/members/{user.id}/invites`
+	 *
+	 * @param lobbyId - The lobby ID
+	 * @param userId - The user ID, defaulted to `@me`
+	 */
+	lobbyMemberInvites(lobbyId: Snowflake, userId: Snowflake | '@me' = '@me') {
+		return `/lobbies/${lobbyId}/members/${userId}/invites` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - PATCH `/lobbies/{lobby.id}/channel-linking`
+	 */
+	lobbyChannelLinking(lobbyId: Snowflake) {
+		return `/lobbies/${lobbyId}/channel-linking` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - GET  `/lobbies/{lobby.id}/messages`
+	 * - POST `/lobbies/{lobby.id}/messages`
+	 */
+	lobbyMessages(lobbyId: Snowflake) {
+		return `/lobbies/${lobbyId}/messages` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - PUT `/lobbies/{lobby.id}/messages/{message.id}/moderation-metadata`
+	 */
+	lobbyMessageModerationMetadata(lobbyId: Snowflake, messageId: Snowflake) {
+		return `/lobbies/${lobbyId}/messages/${messageId}/moderation-metadata` as const;
+	},
 };
 
-for (const [key, fn] of Object.entries(Routes)) {
-	Routes[key as keyof typeof Routes] = (...args: (boolean | number | string | undefined)[]) => {
+for (const [key, fn] of Object.entries(Routes) as [keyof typeof Routes, (...args: any[]) => string][]) {
+	Routes[key] = ((...args: any[]) => {
 		const escaped = args.map((arg) => {
 			if (arg) {
 				// Skip already "safe" urls
@@ -1113,9 +1337,10 @@ for (const [key, fn] of Object.entries(Routes)) {
 
 			return arg;
 		});
+
 		// eslint-disable-next-line no-useless-call
 		return fn.call(null, ...escaped);
-	};
+	}) as any;
 }
 
 // Freeze the object so it can't be changed
@@ -1364,9 +1589,14 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/stickers/{sticker.id}.{png|json}`
+	 * - GET `/stickers/{sticker.id}.{png|json|gif}`
 	 *
 	 * This route supports the extensions: PNG, Lottie, GIF
+	 *
+	 * @remarks
+	 * Sticker GIFs do not use the CDN base URL, and can be accessed at {@link RouteBases.media}
+	 * (`https://media.discordapp.net/stickers/{sticker.id}.gif`)
+	 * @see {@link https://docs.discord.com/developers/reference#image-formatting-cdn-endpoints}
 	 */
 	sticker<Format extends StickerFormat>(stickerId: Snowflake, format: Format) {
 		return `/stickers/${stickerId}.${format}` as const;
@@ -1430,8 +1660,8 @@ export const CDNRoutes = {
 	},
 };
 
-for (const [key, fn] of Object.entries(CDNRoutes)) {
-	CDNRoutes[key as keyof typeof CDNRoutes] = (...args: (boolean | number | string | undefined)[]) => {
+for (const [key, fn] of Object.entries(CDNRoutes) as [keyof typeof CDNRoutes, (...args: any[]) => string][]) {
+	CDNRoutes[key] = ((...args: any[]) => {
 		const escaped = args.map((arg) => {
 			if (arg) {
 				// Skip already "safe" urls
@@ -1446,7 +1676,7 @@ for (const [key, fn] of Object.entries(CDNRoutes)) {
 		});
 		// eslint-disable-next-line no-useless-call
 		return fn.call(null, ...escaped);
-	};
+	}) as any;
 }
 
 // Freeze the object so it can't be changed
@@ -1510,6 +1740,14 @@ export const OAuth2Routes = {
 	 * @see {@link https://tools.ietf.org/html/rfc7009}
 	 */
 	tokenRevocationURL: `${RouteBases.api}${Routes.oauth2TokenRevocation()}`,
+	/**
+	 * @see {@link https://www.rfc-editor.org/rfc/rfc8414}
+	 */
+	authorizationServerMetadataURL: 'https://discord.com/.well-known/oauth-authorization-server',
+	/**
+	 * @see {@link https://openid.net/specs/openid-connect-discovery-1_0.html}
+	 */
+	openIDConfigurationURL: 'https://discord.com/.well-known/openid-configuration',
 } as const;
 
 // Freeze OAuth2 route object

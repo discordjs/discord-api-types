@@ -1,5 +1,6 @@
 export * from '../common.ts';
 export * from './application.ts';
+export * from './applicationIdentityProfile.ts';
 export * from './auditLog.ts';
 export * from './autoModeration.ts';
 export * from './channel.ts';
@@ -9,6 +10,7 @@ export * from './guild.ts';
 export * from './guildScheduledEvent.ts';
 export * from './interactions.ts';
 export * from './invite.ts';
+export * from './lobby.ts';
 export * from './message.ts';
 export * from './monetization.ts';
 export * from './oauth2.ts';

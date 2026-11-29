@@ -8,6 +8,9 @@ export type Snowflake = string;
  */
 export type Permissions = string;
 
+const timestampStyles = 'DFRSTdfst';
+const timestampLength = 13;
+
 /**
  * @see {@link https://discord.com/developers/docs/reference#message-formatting-formats}
  */
@@ -47,6 +50,12 @@ export const FormattingPatterns = {
 	 */
 	Role: /<@&(?<id>\d{17,20})>/,
 	/**
+	 * Regular expression for matching a game profile mention
+	 *
+	 * The `id` group property is present on the `exec` result of this expression
+	 */
+	GameProfile: /<@\$(?<id>\d{17,20})>/,
+	/**
 	 * Regular expression for matching a application command mention
 	 *
 	 * The `fullName` (possibly including `name`, `subcommandOrGroup` and `subcommand`) and `id` group properties are present on the `exec` result of this expression
@@ -76,20 +85,19 @@ export const FormattingPatterns = {
 	 *
 	 * The `timestamp` and `style` group properties are present on the `exec` result of this expression
 	 */
-	// eslint-disable-next-line prefer-named-capture-group
-	Timestamp: /<t:(?<timestamp>-?\d{1,13})(:(?<style>[DFRTdft]))?>/,
+	Timestamp: new RegExp(`<t:(?<timestamp>-?\\d{1,${timestampLength}})(:(?<style>[${timestampStyles}]))?>`),
 	/**
 	 * Regular expression for matching strictly default styled timestamps
 	 *
 	 * The `timestamp` group property is present on the `exec` result of this expression
 	 */
-	DefaultStyledTimestamp: /<t:(?<timestamp>-?\d{1,13})>/,
+	DefaultStyledTimestamp: new RegExp(`<t:(?<timestamp>-?\\d{1,${timestampLength}})>`),
 	/**
 	 * Regular expression for matching strictly custom styled timestamps
 	 *
 	 * The `timestamp` and `style` group properties are present on the `exec` result of this expression
 	 */
-	StyledTimestamp: /<t:(?<timestamp>-?\d{1,13}):(?<style>[DFRTdft])>/,
+	StyledTimestamp: new RegExp(`<t:(?<timestamp>-?\\d{1,${timestampLength}}):(?<style>[${timestampStyles}])>`),
 	/**
 	 * Regular expression for matching a guild navigation mention
 	 *

@@ -1,4 +1,9 @@
-import type { APIApplication, APIApplicationRoleConnectionMetadata } from '../../payloads/v9/application';
+import type {
+	APIActivityInstance,
+	APIApplication,
+	APIApplicationRoleConnectionMetadata,
+	ApplicationWebhookEventStatus,
+} from '../../payloads/v9/application';
 import type { _StrictPartial, _Nullable } from '../../utils/internals';
 
 /**
@@ -25,11 +30,12 @@ export type RESTGetCurrentApplicationResult = APIApplication;
  * @see {@link https://discord.com/developers/docs/resources/application#edit-current-application}
  */
 export type RESTPatchCurrentApplicationJSONBody = _StrictPartial<
-	_Nullable<Pick<APIApplication, 'cover_image' | 'icon'>> &
+	_Nullable<Pick<APIApplication, 'cover_image' | 'event_webhooks_url' | 'icon'>> &
 		Pick<
 			APIApplication,
 			| 'custom_install_url'
 			| 'description'
+			| 'event_webhooks_types'
 			| 'flags'
 			| 'install_params'
 			| 'integration_types_config'
@@ -37,9 +43,19 @@ export type RESTPatchCurrentApplicationJSONBody = _StrictPartial<
 			| 'role_connections_verification_url'
 			| 'tags'
 		>
->;
+> & {
+	/**
+	 * If webhook events are enabled for the app. `1` to disable, and `2` to enable
+	 */
+	event_webhooks_status?: ApplicationWebhookEventStatus.Disabled | ApplicationWebhookEventStatus.Enabled | undefined;
+};
 
 /**
  * @see {@link https://discord.com/developers/docs/resources/application#edit-current-application}
  */
 export type RESTPatchCurrentApplicationResult = APIApplication;
+
+/**
+ * @see {@link https://discord.com/developers/docs/resources/application#get-application-activity-instance}
+ */
+export type RESTGetAPIApplicationActivityInstanceResult = APIActivityInstance;

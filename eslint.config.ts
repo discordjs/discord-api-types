@@ -249,7 +249,6 @@ export default config([
 			'v8.ts',
 
 			'djs/**/*',
-			'.yarn/*',
 
 			'_generated_/**/*',
 		],
@@ -298,6 +297,7 @@ export default config([
 				{
 					whitelist: [
 						'RESTAPIAttachment',
+						'RESTAPIBulkUpdateLobbyMember',
 						'RESTAPIChannelPatchOverwrite',
 						'RESTAPIGuildChannelResolvable',
 						'RESTAPIGuildCreateOverwrite',
@@ -308,7 +308,9 @@ export default config([
 						'RESTAPIInteractionCallbackActivityInstanceResource',
 						'RESTAPIInteractionCallbackObject',
 						'RESTAPIInteractionCallbackResourceObject',
+						'RESTAPILobbyMember',
 						'RESTAPIMessageReference',
+						'RESTAPIForumThreadMessageParams',
 						'RESTAPIPartialCurrentUserGuild',
 						'RESTAPIPoll',
 						'RESTOAuth2TokenOptionalClientCredentials',
