@@ -2351,6 +2351,7 @@ export type APIMessageComponent =
 	| APIContainerComponent
 	| APIFileComponent
 	| APIMediaGalleryComponent
+	| APIMenuActionItemComponent
 	| APIOverflowMenuComponent
 	| APISectionComponent
 	| APISelectMenuComponent
