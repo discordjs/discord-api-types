@@ -1,3 +1,10 @@
+## [0.38.62](https://github.com/discordjs/discord-api-types/compare/0.38.61...0.38.62) (2026-11-30)
+
+
+### Bug Fixes
+
+* menu action items are message components ([#1940](https://github.com/discordjs/discord-api-types/issues/1940)) ([5f36f97](https://github.com/discordjs/discord-api-types/commit/5f36f97a6f7252025c8f95abd9aaf23dfd469377))
+
 ## [0.38.61](https://github.com/discordjs/discord-api-types/compare/0.38.60...0.38.61) (2026-11-30)
 
 
