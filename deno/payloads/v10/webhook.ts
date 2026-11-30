@@ -82,18 +82,60 @@ export type APIWebhookEvent =
  * @see {@link https://discord.com/developers/docs/events/webhook-events#event-body-object}
  */
 export type APIWebhookEventBody =
-	| APIWebhookEventEventBase<
-			ApplicationWebhookEventType.ApplicationAuthorized,
-			APIWebhookEventApplicationAuthorizedData
-	  >
-	| APIWebhookEventEventBase<
-			ApplicationWebhookEventType.ApplicationDeauthorized,
-			APIWebhookEventApplicationDeauthorizedData
-	  >
-	| APIWebhookEventEventBase<ApplicationWebhookEventType.EntitlementCreate, APIWebhookEventEntitlementCreateData>
-	| APIWebhookEventEventBase<ApplicationWebhookEventType.EntitlementDelete, APIWebhookEventEntitlementDeleteData>
-	| APIWebhookEventEventBase<ApplicationWebhookEventType.EntitlementUpdate, APIWebhookEventEntitlementUpdateData>
-	| APIWebhookEventEventBase<ApplicationWebhookEventType.QuestUserEnrollment, APIWebhookEventQuestUserEnrollmentData>;
+	| APIWebhookEventApplicationAuthorized
+	| APIWebhookEventApplicationDeauthorized
+	| APIWebhookEventEntitlementCreate
+	| APIWebhookEventEntitlementDelete
+	| APIWebhookEventEntitlementUpdate
+	| APIWebhookEventQuestUserEnrollment;
+
+/**
+ * @see {@link https://discord.com/developers/docs/events/webhook-events#application-authorized}
+ */
+export type APIWebhookEventApplicationAuthorized = APIWebhookEventEventBase<
+	ApplicationWebhookEventType.ApplicationAuthorized,
+	APIWebhookEventApplicationAuthorizedData
+>;
+
+/**
+ * @see {@link https://discord.com/developers/docs/events/webhook-events#application-deauthorized}
+ */
+export type APIWebhookEventApplicationDeauthorized = APIWebhookEventEventBase<
+	ApplicationWebhookEventType.ApplicationDeauthorized,
+	APIWebhookEventApplicationDeauthorizedData
+>;
+
+/**
+ * @see {@link https://discord.com/developers/docs/events/webhook-events#entitlement-create}
+ */
+export type APIWebhookEventEntitlementCreate = APIWebhookEventEventBase<
+	ApplicationWebhookEventType.EntitlementCreate,
+	APIWebhookEventEntitlementCreateData
+>;
+
+/**
+ * @see {@link https://discord.com/developers/docs/events/webhook-events#entitlement-delete}
+ */
+export type APIWebhookEventEntitlementDelete = APIWebhookEventEventBase<
+	ApplicationWebhookEventType.EntitlementDelete,
+	APIWebhookEventEntitlementDeleteData
+>;
+
+/**
+ * @see {@link https://discord.com/developers/docs/events/webhook-events#entitlement-update}
+ */
+export type APIWebhookEventEntitlementUpdate = APIWebhookEventEventBase<
+	ApplicationWebhookEventType.EntitlementUpdate,
+	APIWebhookEventEntitlementUpdateData
+>;
+
+/**
+ * @see {@link https://discord.com/developers/docs/events/webhook-events#quest-user-enrollment}
+ */
+export type APIWebhookEventQuestUserEnrollment = APIWebhookEventEventBase<
+	ApplicationWebhookEventType.QuestUserEnrollment,
+	APIWebhookEventQuestUserEnrollmentData
+>;
 
 export interface APIWebhookEventApplicationAuthorizedData {
 	/**
