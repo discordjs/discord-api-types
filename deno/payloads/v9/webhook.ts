@@ -31,7 +31,7 @@ export interface APISDKDMMessage {
 	/**
 	 * Type of message
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/message#message-object-message-types}
+	 * @see {@link https://docs.discord.com/developers/resources/message#message-object-message-types}
 	 */
 	type: MessageType;
 	/**
@@ -39,21 +39,13 @@ export interface APISDKDMMessage {
 	 */
 	content: string;
 	/**
-	 * ID of the channel the message was sent in
-	 */
-	channel_id: Snowflake;
-	/**
-	 * ID of the message recipient
-	 */
-	recipient_id: Snowflake;
-	/**
-	 * 	Author of the message
+	 * Author of the message
 	 */
 	author: APIUser;
 	/**
 	 * Message flags combined as a bitfield
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/message#message-object-message-flags}
+	 * @see {@link https://docs.discord.com/developers/resources/message#message-object-message-flags}
 	 * @see {@link https://en.wikipedia.org/wiki/Bit_field}
 	 */
 	flags: MessageFlags;
@@ -68,13 +60,13 @@ export interface APISDKDMMessage {
 	/**
 	 * Sent with Rich Presence-related chat embeds
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/message#message-object-message-activity-structure}
+	 * @see {@link https://docs.discord.com/developers/resources/message#message-object-message-activity-structure}
 	 */
 	activity?: APIMessageActivity;
 	/**
 	 * Sent with Rich Presence-related chat embeds
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/application#application-object}
+	 * @see {@link https://docs.discord.com/developers/resources/application#application-object}
 	 */
 	application?: Partial<APIApplication>;
 }
