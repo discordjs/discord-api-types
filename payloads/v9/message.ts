@@ -257,6 +257,12 @@ export interface APIBaseMessageNoChannel {
 	 * The custom client-side theme shared via the message
 	 */
 	shared_client_theme?: APIMessageSharedClientTheme;
+	/**
+	 * The user who triggered this message if not the `author`, e.g. the user who added the bot for a bot join message
+	 *
+	 * @see {@link https://discord.com/developers/docs/resources/user#user-object}
+	 */
+	actor?: APIUser;
 }
 
 /**
