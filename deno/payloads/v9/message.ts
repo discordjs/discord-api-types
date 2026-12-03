@@ -260,7 +260,7 @@ export interface APIBaseMessageNoChannel {
 	/**
 	 * The user who triggered this message if not the `author`, e.g. the user who added the bot for a bot join message
 	 *
-	 * @see {@link https://discord.com/developers/docs/resources/user#user-object}
+	 * @see {@link https://docs.discord.com/developers/resources/user#user-object}
 	 */
 	actor?: APIUser;
 }
