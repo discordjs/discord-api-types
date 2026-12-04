@@ -6,6 +6,7 @@ import type {
 	RESTPostOAuth2AccessTokenURLEncodedData,
 	RESTPostOAuth2RefreshTokenURLEncodedData,
 } from '../../v10';
+import { ExternalAuthType } from '../../v10';
 import { expectAssignable, expectNotAssignable } from '../__utils__/type-assertions';
 
 declare const validBotScope:
@@ -86,6 +87,37 @@ expectNotAssignable<RESTOAuth2AdvancedBotAuthorizationQuery['scope']>(invalidBot
 		client_secret: 'very secret',
 		code: 'code',
 		code_verifier: 'verifier',
+		grant_type: 'authorization_code',
+		redirect_uri: 'https://discord.com',
+	});
+}
+
+{
+	expectAssignable<RESTPostOAuth2AccessTokenURLEncodedData>({
+		client_id: '123456789',
+		client_secret: 'very secret',
+		code: 'code',
+		code_verifier: 'verifier',
+		external_auth_token: 'external token',
+		external_auth_type: ExternalAuthType.OIDC,
+		grant_type: 'authorization_code',
+		redirect_uri: 'https://discord.com',
+	});
+
+	expectAssignable<RESTPostOAuth2AccessTokenURLEncodedData>({
+		code: 'code',
+		code_verifier: 'verifier',
+		external_auth_token: 'bot issued access token',
+		external_auth_type: ExternalAuthType.DiscordBotIssuedAccessToken,
+		grant_type: 'authorization_code',
+		redirect_uri: 'https://discord.com',
+	});
+
+	expectNotAssignable<RESTPostOAuth2AccessTokenURLEncodedData>({
+		code: 'code',
+		external_auth_token: 'external token',
+		// @ts-expect-error - not a supported external auth type
+		external_auth_type: 'GOOGLE',
 		grant_type: 'authorization_code',
 		redirect_uri: 'https://discord.com',
 	});
