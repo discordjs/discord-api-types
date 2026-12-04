@@ -16,6 +16,7 @@ export * from './invite';
 export type * from './lobby';
 export * from './monetization';
 export type * from './oauth2';
+export * from './partnerSdk';
 export type * from './poll';
 export type * from './soundboard';
 export type * from './stageInstance';
@@ -1312,6 +1313,58 @@ export const Routes = {
 	 */
 	lobbyMessageModerationMetadata(lobbyId: Snowflake, messageId: Snowflake) {
 		return `/lobbies/${lobbyId}/messages/${messageId}/moderation-metadata` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - POST `/partner-sdk/token`
+	 */
+	partnerSDKToken() {
+		return `/partner-sdk/token` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - POST `/partner-sdk/token/bot`
+	 */
+	partnerSDKBotToken() {
+		return `/partner-sdk/token/bot` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - POST `/partner-sdk/provisional-accounts/unmerge`
+	 */
+	partnerSDKProvisionalAccountUnmerge() {
+		return `/partner-sdk/provisional-accounts/unmerge` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - POST `/partner-sdk/provisional-accounts/unmerge/bot`
+	 */
+	partnerSDKBotProvisionalAccountUnmerge() {
+		return `/partner-sdk/provisional-accounts/unmerge/bot` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - POST `/partner-sdk/child-token`
+	 */
+	partnerSDKChildToken() {
+		return `/partner-sdk/child-token` as const;
+	},
+
+	/**
+	 * Route for:
+	 * - PUT `/partner-sdk/dms/{user.id}/{user.id}/messages/{message.id}/moderation-metadata`
+	 *
+	 * @param firstUserId - The ID of one of the DM participants
+	 * @param secondUserId - The ID of the other DM participant (the order of the two user IDs does not matter)
+	 * @param messageId - The message ID
+	 */
+	partnerSDKDMMessageModerationMetadata(firstUserId: Snowflake, secondUserId: Snowflake, messageId: Snowflake) {
+		return `/partner-sdk/dms/${firstUserId}/${secondUserId}/messages/${messageId}/moderation-metadata` as const;
 	},
 };
 
