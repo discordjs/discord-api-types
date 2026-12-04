@@ -857,6 +857,14 @@ export const Routes = {
 
 	/**
 	 * Route for:
+	 * - POST `/oauth2/token/rpc`
+	 */
+	oauth2RPCToken() {
+		return `/oauth2/token/rpc` as const;
+	},
+
+	/**
+	 * Route for:
 	 * - POST `/oauth2/token/revoke`
 	 */
 	oauth2TokenRevocation() {
