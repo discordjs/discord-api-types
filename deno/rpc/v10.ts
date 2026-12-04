@@ -320,6 +320,16 @@ export interface RPCAuthorizeArgs {
 	 */
 	nonce?: string | null;
 	/**
+	 * One-time use RPC token, which skips the user authorization modal
+	 *
+	 * @remarks
+	 * RPC tokens are only available to approved applications and to users on an application's list of testers,
+	 * and cannot be used to request the `messages.read` scope.
+	 * Request one by sending a `POST` request to `/oauth2/token/rpc` with the application's `client_id` and `client_secret`.
+	 * @see {@link https://docs.discord.com/developers/topics/rpc#authorize}
+	 */
+	rpc_token?: string;
+	/**
 	 * 	username to create a guest account with if the user does not have Discord
 	 */
 	username?: string;
