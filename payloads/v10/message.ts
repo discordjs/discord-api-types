@@ -1335,7 +1335,7 @@ export enum ComponentType {
 	/**
 	 * @unstable This component is not publicly released and is currently in preview.
 	 */
-	OverflowMenu = 25,
+	OverflowMenu,
 	/**
 	 * @unstable This component is not publicly released and is currently in preview.
 	 */
