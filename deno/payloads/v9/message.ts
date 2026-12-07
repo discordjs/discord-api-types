@@ -2334,10 +2334,12 @@ export interface APIColorPickerComponent extends APIBaseComponent<ComponentType.
 	custom_id: string;
 	/**
 	 * Whether a color is required before submitting the modal
+	 *
+	 * @defaultValue `true`
 	 */
 	required?: boolean;
 	/**
-	 * The color selected by default, as a 24-bit RGB integer
+	 * The color selected by default, as a 24-bit RGB integer; min 0, max 16777215 (`0xFFFFFF`)
 	 */
 	default?: number;
 }
