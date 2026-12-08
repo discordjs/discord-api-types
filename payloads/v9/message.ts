@@ -47,6 +47,12 @@ export interface APIBaseMessageNoChannel {
 	 */
 	author: APIUser;
 	/**
+	 * The user who triggered this message, if not the `author`
+	 *
+	 * @see {@link https://discord.com/developers/docs/resources/user#user-object}
+	 */
+	actor?: APIUser;
+	/**
 	 * Contents of the message
 	 *
 	 * The `MESSAGE_CONTENT` privileged gateway intent is required for verified applications to receive a non-empty value from this field
