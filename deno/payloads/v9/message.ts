@@ -1335,6 +1335,10 @@ export enum ComponentType {
 	 * @unstable This component is not publicly released and is currently in preview.
 	 */
 	MenuActionItem,
+	/**
+	 * @unstable This component is not publicly released and is currently in preview.
+	 */
+	SectionV2 = 29,
 	// EVERYTHING BELOW THIS LINE SHOULD BE OLD NAMES FOR RENAMED ENUM MEMBERS //
 
 	/**
@@ -1434,7 +1438,7 @@ export interface APIButtonComponentWithSKUId extends APIButtonBase<ButtonStyle.P
 /**
  * A Button is an interactive component that can only be used in messages. It creates clickable elements that users can interact with, sending an interaction to your app when clicked.
  *
- * Buttons must be placed inside an Action Row or a Section's accessory field.
+ * Buttons must be placed inside an Action Row, a Section's accessory field, or a Section V2's `trailing_accessory` field.
  *
  * @see {@link https://discord.com/developers/docs/components/reference#button}
  */
@@ -1474,7 +1478,7 @@ export enum ButtonStyle {
 /**
  * An Overflow Menu is an interactive component that can only be used in messages. When clicked, it displays a dropdown menu of grouped action items.
  *
- * Overflow menus must be placed inside an Action Row or a Section's `accessory` field and require the components v2 message flag.
+ * Overflow menus must be placed inside an Action Row, a Section's `accessory` field, or a Section V2's `trailing_accessory` field and require the components v2 message flag.
  *
  * @see {@link https://docs.discord.com/developers/components/reference}
  * @unstable This component is not publicly released and is currently in preview.
@@ -1974,7 +1978,7 @@ export enum UnfurledMediaItemFlags {
 }
 
 /**
- * A Section is a top-level layout component that allows you to join text contextually with an accessory.
+ * A Section is a layout component that allows you to join text contextually with an accessory.
  *
  * Sections are only available in messages.
  *
@@ -1991,6 +1995,38 @@ export interface APISectionComponent extends APIBaseComponent<ComponentType.Sect
 	 * A thumbnail or a button component, with a future possibility of adding more compatible components
 	 */
 	accessory: APISectionAccessoryComponent;
+}
+
+/**
+ * A Section V2 is a layout component that allows you to join text contextually with a leading accessory, a trailing accessory, or both.
+ *
+ * Sections V2 are only available in messages and require the components v2 message flag.
+ *
+ * @see {@link https://docs.discord.com/developers/components/reference}
+ * @unstable This component is not publicly released and is currently in preview.
+ */
+export type APISectionV2Component = APIBaseSectionV2Component &
+	({ leading_accessory: APIThumbnailComponent } | { trailing_accessory: APISectionV2TrailingAccessoryComponent });
+
+/**
+ * The fields of a Section V2. At least one of `leading_accessory` or `trailing_accessory` is required, see {@link APISectionV2Component}.
+ *
+ * @see {@link https://docs.discord.com/developers/components/reference}
+ * @unstable This component is not publicly released and is currently in preview.
+ */
+export interface APIBaseSectionV2Component extends APIBaseComponent<ComponentType.SectionV2> {
+	/**
+	 * One to three text display components
+	 */
+	components: APITextDisplayComponent[];
+	/**
+	 * A thumbnail displayed before the text
+	 */
+	leading_accessory?: APIThumbnailComponent;
+	/**
+	 * A button, a thumbnail, or an overflow menu displayed after the text
+	 */
+	trailing_accessory?: APISectionV2TrailingAccessoryComponent;
 }
 
 /**
@@ -2147,7 +2183,7 @@ export interface APIContainerComponent extends APIBaseComponent<ComponentType.Co
 	 */
 	spoiler?: boolean;
 	/**
-	 * Child components of the type action row, text display, section, media gallery, separator, file, or collapsible
+	 * Child components of the type action row, text display, section, section v2, media gallery, separator, file, or collapsible
 	 */
 	components: APIComponentInContainer[];
 }
@@ -2189,7 +2225,7 @@ export interface APICollapsibleItem {
 	 */
 	expanded?: boolean;
 	/**
-	 * Child components of the type action row, text display, section, media gallery, separator, or file; 1-40 components
+	 * Child components of the type action row, text display, section, section v2, media gallery, separator, or file; 1-40 components
 	 */
 	components: APIComponentInCollapsibleItem[];
 }
@@ -2387,7 +2423,7 @@ export interface APIMessageSnapshot {
 /**
  * All components that can appear in messages.
  *
- * For more specific sets, see {@link APIMessageTopLevelComponent}, {@link APIComponentInMessageActionRow}, {@link APIComponentInContainer}, {@link APIComponentInCollapsibleItem}, and {@link APISectionAccessoryComponent}
+ * For more specific sets, see {@link APIMessageTopLevelComponent}, {@link APIComponentInMessageActionRow}, {@link APIComponentInContainer}, {@link APIComponentInCollapsibleItem}, {@link APISectionAccessoryComponent}, and {@link APISectionV2TrailingAccessoryComponent}
  *
  * @see {@link https://discord.com/developers/docs/components/reference}
  */
@@ -2401,6 +2437,7 @@ export type APIMessageComponent =
 	| APIMenuActionItemComponent
 	| APIOverflowMenuComponent
 	| APISectionComponent
+	| APISectionV2Component
 	| APISelectMenuComponent
 	| APISeparatorComponent
 	| APITextDisplayComponent
@@ -2416,6 +2453,7 @@ export type APIMessageTopLevelComponent =
 	| APIFileComponent
 	| APIMediaGalleryComponent
 	| APISectionComponent
+	| APISectionV2Component
 	| APISeparatorComponent
 	| APITextDisplayComponent;
 
@@ -2461,6 +2499,13 @@ export type APIComponentInLabel =
 export type APISectionAccessoryComponent = APIButtonComponent | APIOverflowMenuComponent | APIThumbnailComponent;
 
 /**
+ * @see {@link https://docs.discord.com/developers/components/reference}
+ * @unstable This type is not publicly released and is currently in preview.
+ */
+export type APISectionV2TrailingAccessoryComponent =
+	APIButtonComponent | APIOverflowMenuComponent | APIThumbnailComponent;
+
+/**
  * @see {@link https://discord.com/developers/docs/components/reference#container}
  */
 export type APIComponentInContainer =
@@ -2469,6 +2514,7 @@ export type APIComponentInContainer =
 	| APIFileComponent
 	| APIMediaGalleryComponent
 	| APISectionComponent
+	| APISectionV2Component
 	| APISeparatorComponent
 	| APITextDisplayComponent;
 
@@ -2481,6 +2527,7 @@ export type APIComponentInCollapsibleItem =
 	| APIFileComponent
 	| APIMediaGalleryComponent
 	| APISectionComponent
+	| APISectionV2Component
 	| APISeparatorComponent
 	| APITextDisplayComponent;
 
