@@ -1,179 +1,124 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const rootDir = resolve(__dirname, '..');
+const tempDir = join(rootDir, '.esm-tmp');
 
-/** @type {ts.FormatDiagnosticsHost} */
-const formatHost = {
-	getCanonicalFileName: (filePath) => filePath,
-	getCurrentDirectory: () => rootDir,
-	getNewLine: () => ts.sys.newLine,
-};
-
-const configPath = ts.findConfigFile(rootDir, (filePath) => ts.sys.fileExists(filePath), 'tsconfig.json');
-
-if (!configPath) {
-	throw new Error('Could not find tsconfig.json');
-}
-
-const configFile = ts.readConfigFile(configPath, (filePath) => ts.sys.readFile(filePath));
-
-if (configFile.error) {
-	throw new Error(ts.formatDiagnostic(configFile.error, formatHost));
-}
-
-const parsed = ts.parseJsonConfigFileContent(configFile.config, ts.sys, rootDir);
-
-if (parsed.errors.length > 0) {
-	throw new Error(ts.formatDiagnostics(parsed.errors, formatHost));
-}
-
-/** @type {ts.CompilerOptions} */
-const compilerOptions = {
-	...parsed.options,
-	module: ts.ModuleKind.ESNext,
-	moduleResolution: ts.ModuleResolutionKind.Bundler,
-	declaration: false,
-	declarationMap: false,
-	sourceMap: false,
-	incremental: false,
-	noEmitOnError: true,
-};
-
-const fileNames = parsed.fileNames.filter((fileName) => !fileName.endsWith('.d.ts'));
-const program = ts.createProgram(fileNames, compilerOptions);
-const preEmitDiagnostics = ts.getPreEmitDiagnostics(program);
-
-if (preEmitDiagnostics.length > 0) {
-	throw new Error(ts.formatDiagnostics(preEmitDiagnostics, formatHost));
-}
-
-const sourceFiles = new Set(
-	program
-		.getSourceFiles()
-		.filter((sourceFile) => !sourceFile.isDeclarationFile)
-		.map((sourceFile) => resolve(sourceFile.fileName)),
-);
+const SPECIFIER_REGEX = /(?<prefix>from |import\()(?<quote>["'])(?<specifier>\.{1,2}\/[^"']+)\k<quote>/g;
 
 /**
- * Rewrites a relative module specifier to an explicit `.mjs` path for Node ESM.
+ * Recursively collects all emitted `.js` file paths relative to `baseDir` using POSIX separators.
  *
- * @param {string} specifier - The module specifier to rewrite
- * @param {string} sourceFilePath - The path of the source file containing the specifier
- * @returns {string}
+ * @param {string} currentDir
+ * @param {string} [baseDir]
+ * @returns {Promise<string[]>}
  */
-function rewriteRelativeSpecifier(specifier, sourceFilePath) {
-	if (!specifier.startsWith('.')) {
-		return specifier;
-	}
+async function collectJsFiles(currentDir, baseDir = currentDir) {
+	const entries = await readdir(currentDir, { withFileTypes: true });
+	const nested = await Promise.all(
+		entries.map(async (entry) => {
+			const fullPath = join(currentDir, entry.name);
 
-	if (specifier.endsWith('.mjs')) {
-		return specifier;
-	}
+			if (entry.isDirectory()) {
+				return collectJsFiles(fullPath, baseDir);
+			}
 
-	const withoutExt = specifier.endsWith('.js') ? specifier.slice(0, -3) : specifier;
-	const withoutTrailingSlash = withoutExt.endsWith('/') ? withoutExt.slice(0, -1) : withoutExt;
-	const resolved = resolve(dirname(sourceFilePath), withoutTrailingSlash);
+			if (entry.name.endsWith('.js')) {
+				return [relative(baseDir, fullPath).replaceAll('\\', '/')];
+			}
 
-	if (!specifier.endsWith('/') && sourceFiles.has(`${resolved}.ts`)) {
-		return `${withoutTrailingSlash}.mjs`;
-	}
+			return [];
+		}),
+	);
 
-	if (sourceFiles.has(join(resolved, 'index.ts'))) {
-		return `${withoutTrailingSlash}/index.mjs`;
-	}
-
-	throw new Error(`Unable to resolve ESM specifier "${specifier}" from "${sourceFilePath}"`);
+	return nested.flat();
 }
 
-/** @type {ts.TransformerFactory<ts.SourceFile>} */
-const specifierTransformer = (context) => (sourceFile) => {
-	/**
-	 * @param {ts.Node} node
-	 * @returns {ts.Node}
-	 */
-	const visit = (node) => {
-		if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
-			const rewritten = rewriteRelativeSpecifier(node.moduleSpecifier.text, sourceFile.fileName);
+/**
+ * Builds matchers for every `import` entry in `package.json` `exports`.
+ *
+ * @param {Record<string, { import?: string }>} exportsMap
+ * @returns {RegExp[]}
+ */
+function buildEntryMatchers(exportsMap) {
+	/** @type {RegExp[]} */
+	const matchers = [];
 
-			if (rewritten !== node.moduleSpecifier.text) {
-				return ts.factory.updateImportDeclaration(
-					node,
-					node.modifiers,
-					node.importClause,
-					ts.factory.createStringLiteral(rewritten),
-					node.attributes,
-				);
-			}
+	for (const entry of Object.values(exportsMap)) {
+		if (typeof entry.import !== 'string') {
+			continue;
 		}
 
-		if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
-			const rewritten = rewriteRelativeSpecifier(node.moduleSpecifier.text, sourceFile.fileName);
+		const normalized = entry.import.replace(/^\.\//, '');
+		const escaped = normalized.replaceAll(/[$()+.?[\\\]^{|}]/g, String.raw`\$&`).replaceAll('*', '[^/]+');
+		matchers.push(new RegExp(`^${escaped}$`));
+	}
 
-			if (rewritten !== node.moduleSpecifier.text) {
-				return ts.factory.updateExportDeclaration(
-					node,
-					node.modifiers,
-					node.isTypeOnly,
-					node.exportClause,
-					ts.factory.createStringLiteral(rewritten),
-					node.attributes,
-				);
-			}
-		}
-
-		if (
-			ts.isCallExpression(node) &&
-			node.expression.kind === ts.SyntaxKind.ImportKeyword &&
-			node.arguments.length > 0 &&
-			ts.isStringLiteral(node.arguments[0])
-		) {
-			const rewritten = rewriteRelativeSpecifier(node.arguments[0].text, sourceFile.fileName);
-
-			if (rewritten !== node.arguments[0].text) {
-				return ts.factory.updateCallExpression(node, node.expression, node.typeArguments, [
-					ts.factory.createStringLiteral(rewritten),
-					...node.arguments.slice(1),
-				]);
-			}
-		}
-
-		return ts.visitEachChild(node, visit, context);
-	};
-
-	return ts.visitNode(sourceFile, visit, ts.isSourceFile);
-};
-
-/** @type {[string, string][]} */
-const outputs = [];
-
-const emitResult = program.emit(
-	undefined,
-	(fileName, data) => {
-		if (!fileName.endsWith('.js')) {
-			return;
-		}
-
-		outputs.push([`${fileName.slice(0, -3)}.mjs`, data]);
-	},
-	undefined,
-	false,
-	{
-		after: [specifierTransformer],
-	},
-);
-
-if (emitResult.emitSkipped || emitResult.diagnostics.length > 0) {
-	throw new Error(ts.formatDiagnostics(emitResult.diagnostics, formatHost));
+	return matchers;
 }
 
-await Promise.all(
-	outputs.map(async ([mjsPath, data]) => {
-		await mkdir(dirname(mjsPath), { recursive: true });
-		await writeFile(mjsPath, data, 'utf8');
-	}),
-);
+try {
+	const packageJson = /** @type {{ exports: Record<string, { import?: string }> }} */ (
+		JSON.parse(await readFile(join(rootDir, 'package.json'), 'utf8'))
+	);
+	const entryMatchers = buildEntryMatchers(packageJson.exports);
+	const jsFiles = await collectJsFiles(tempDir);
+	const emittedMjs = new Set(jsFiles.map((file) => `${file.slice(0, -3)}.mjs`));
+
+	const outputs = await Promise.all(
+		jsFiles.map(async (relJsPath) => {
+			const relMjsPath = `${relJsPath.slice(0, -3)}.mjs`;
+			const source = await readFile(join(tempDir, relJsPath), 'utf8');
+
+			const rewritten = source.replaceAll(
+				SPECIFIER_REGEX,
+				/**
+				 * @param {string} _match
+				 * @param {string} prefix
+				 * @param {string} quote
+				 * @param {string} specifier
+				 */
+				(_match, prefix, quote, specifier) => {
+					let nextSpecifier = specifier;
+					if (!specifier.endsWith('.mjs')) {
+						nextSpecifier =
+							specifier.endsWith('.js') ? `${specifier.slice(0, -3)}.mjs` : `${specifier}.mjs`;
+					}
+
+					const targetRel = relative(
+						rootDir,
+						resolve(rootDir, dirname(relMjsPath), nextSpecifier),
+					).replaceAll('\\', '/');
+
+					if (!emittedMjs.has(targetRel)) {
+						throw new Error(
+							`Unresolved ESM specifier "${specifier}" (rewritten to "${nextSpecifier}") in "${relMjsPath}"`,
+						);
+					}
+
+					return `${prefix}${quote}${nextSpecifier}${quote}`;
+				},
+			);
+
+			const isEntry = entryMatchers.some((matcher) => matcher.test(relMjsPath));
+			const output =
+				isEntry ?
+					`${rewritten}${rewritten.endsWith('\n') ? '' : '\n'}import * as __self from './${basename(relMjsPath)}';\nexport default __self;\n`
+				:	rewritten;
+
+			return /** @type {const} */ ([join(rootDir, relMjsPath), output]);
+		}),
+	);
+
+	await Promise.all(
+		outputs.map(async ([destPath, output]) => {
+			await mkdir(dirname(destPath), { recursive: true });
+			await writeFile(destPath, output, 'utf8');
+		}),
+	);
+} finally {
+	await rm(tempDir, { recursive: true, force: true });
+}
