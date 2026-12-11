@@ -94,13 +94,13 @@
 	"scripts": {
 		"build:ci": "tsc --noEmit --incremental false",
 		"build:deno": "node ./scripts/deno.mjs",
-		"build:esm": "tsc -p tsconfig.esm.json && node ./scripts/esm.mjs",
+		"build:esm": "rimraf _esm && tsc -p tsconfig.esm.json && node ./scripts/esm.mjs",
 		"build:generated": "tsx ./scripts/generate-prettier-routes-interface.ts",
 		"build:node": "pnpm run build:generated && tsc && pnpm run build:esm",
 		"changelog": "conventional-changelog -p angular -i CHANGELOG.md -s",
 		"ci:pr": "run-s changelog lint build:deno && node ./scripts/bump-website-version.mjs",
 		"clean:deno": "rimraf deno/",
-		"clean:node": "rimraf --glob \"{_generated_,gateway,payloads,rest,rpc,voice,utils}/**/*.{js,mjs,d.ts,*map}\" \"{globals,v*}.{js,mjs,d.ts,*map}\" .esm-tmp",
+		"clean:node": "rimraf --glob \"{gateway,payloads,rest,rpc,voice,utils}/**/*.{js,mjs,d.ts,*map}\" \"{globals,v*}.{js,mjs,d.ts,*map}\" _generated_ _esm",
 		"clean": "run-p 'clean:*'",
 		"lint": "prettier --write . && eslint --format=pretty --fix \"{gateway,payloads,rest,rpc,voice,utils}/**/*.ts\" \"{globals,v*}.ts\" \"scripts/**/*.mjs\"",
 		"prepare": "is-ci || husky",
@@ -118,6 +118,7 @@
 	"author": "Vlad Frangu <me@vladfrangu.dev>",
 	"license": "MIT",
 	"files": [
+		"_esm/**/*.mjs",
 		"_generated_/**/*.{js,js.map,d.ts,d.ts.map,mjs}",
 		"{gateway,payloads,rest,rpc,voice,utils}/**/*.{js,js.map,d.ts,d.ts.map,mjs}",
 		"{globals,v*}.{js,js.map,d.ts,d.ts.map,mjs}"

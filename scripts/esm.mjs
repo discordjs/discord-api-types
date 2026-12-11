@@ -1,124 +1,68 @@
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { basename, dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { dirname, join, relative, resolve } from 'node:path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const rootDir = resolve(__dirname, '..');
-const tempDir = join(rootDir, '.esm-tmp');
+const rootDir = resolve(import.meta.dirname, '..');
+const esmDir = join(rootDir, '_esm');
+const SPECIFIER_REGEX = /from (?<quote>["'])(?<specifier>\.{1,2}\/[^"']+)\k<quote>/g;
 
-const SPECIFIER_REGEX = /(?<prefix>from |import\()(?<quote>["'])(?<specifier>\.{1,2}\/[^"']+)\k<quote>/g;
+const { exports } = /** @type {{ exports: Record<string, { import: string }> }} */ (
+	JSON.parse(await readFile(join(rootDir, 'package.json'), 'utf8'))
+);
+const entryMatchers = Object.values(exports).map(
+	({ import: target }) =>
+		new RegExp(
+			`^${target
+				.slice(2)
+				.replaceAll('.', String.raw`\.`)
+				.replaceAll('*', '[^/]+')}$`,
+		),
+);
 
-/**
- * Recursively collects all emitted `.js` file paths relative to `baseDir` using POSIX separators.
- *
- * @param {string} currentDir
- * @param {string} [baseDir]
- * @returns {Promise<string[]>}
- */
-async function collectJsFiles(currentDir, baseDir = currentDir) {
-	const entries = await readdir(currentDir, { withFileTypes: true });
-	const nested = await Promise.all(
-		entries.map(async (entry) => {
-			const fullPath = join(currentDir, entry.name);
+const jsFiles = (await readdir(esmDir, { recursive: true }))
+	.filter((entry) => entry.endsWith('.js'))
+	.map((entry) => entry.replaceAll('\\', '/'));
+const emittedMjs = new Set(jsFiles.map((file) => `${file.slice(0, -3)}.mjs`));
 
-			if (entry.isDirectory()) {
-				return collectJsFiles(fullPath, baseDir);
-			}
+const outputs = await Promise.all(
+	jsFiles.map(async (relJs) => {
+		const relMjs = `${relJs.slice(0, -3)}.mjs`;
+		const source = await readFile(join(esmDir, relJs), 'utf8');
+		const rewritten = source.replaceAll(
+			SPECIFIER_REGEX,
+			/**
+			 * @param {string} _match
+			 * @param {string} quote
+			 * @param {string} specifier
+			 */
+			(_match, quote, specifier) => {
+				const next = `${specifier}.mjs`;
+				const target = relative(esmDir, resolve(esmDir, dirname(relMjs), next)).replaceAll('\\', '/');
 
-			if (entry.name.endsWith('.js')) {
-				return [relative(baseDir, fullPath).replaceAll('\\', '/')];
-			}
+				if (!emittedMjs.has(target)) {
+					throw new Error(`Unresolved ESM specifier "${specifier}" in "_esm/${relMjs}"`);
+				}
 
-			return [];
-		}),
-	);
+				return `from ${quote}${next}${quote}`;
+			},
+		);
 
-	return nested.flat();
-}
+		return /** @type {const} */ ([relJs, relMjs, rewritten]);
+	}),
+);
 
-/**
- * Builds matchers for every `import` entry in `package.json` `exports`.
- *
- * @param {Record<string, { import?: string }>} exportsMap
- * @returns {RegExp[]}
- */
-function buildEntryMatchers(exportsMap) {
-	/** @type {RegExp[]} */
-	const matchers = [];
+await Promise.all(
+	outputs.map(async ([relJs, relMjs, rewritten]) => {
+		await writeFile(join(esmDir, relMjs), rewritten, 'utf8');
+		await unlink(join(esmDir, relJs));
 
-	for (const entry of Object.values(exportsMap)) {
-		if (typeof entry.import !== 'string') {
-			continue;
-		}
-
-		const normalized = entry.import.replace(/^\.\//, '');
-		const escaped = normalized.replaceAll(/[$()+.?[\\\]^{|}]/g, String.raw`\$&`).replaceAll('*', '[^/]+');
-		matchers.push(new RegExp(`^${escaped}$`));
-	}
-
-	return matchers;
-}
-
-try {
-	const packageJson = /** @type {{ exports: Record<string, { import?: string }> }} */ (
-		JSON.parse(await readFile(join(rootDir, 'package.json'), 'utf8'))
-	);
-	const entryMatchers = buildEntryMatchers(packageJson.exports);
-	const jsFiles = await collectJsFiles(tempDir);
-	const emittedMjs = new Set(jsFiles.map((file) => `${file.slice(0, -3)}.mjs`));
-
-	const outputs = await Promise.all(
-		jsFiles.map(async (relJsPath) => {
-			const relMjsPath = `${relJsPath.slice(0, -3)}.mjs`;
-			const source = await readFile(join(tempDir, relJsPath), 'utf8');
-
-			const rewritten = source.replaceAll(
-				SPECIFIER_REGEX,
-				/**
-				 * @param {string} _match
-				 * @param {string} prefix
-				 * @param {string} quote
-				 * @param {string} specifier
-				 */
-				(_match, prefix, quote, specifier) => {
-					let nextSpecifier = specifier;
-					if (!specifier.endsWith('.mjs')) {
-						nextSpecifier =
-							specifier.endsWith('.js') ? `${specifier.slice(0, -3)}.mjs` : `${specifier}.mjs`;
-					}
-
-					const targetRel = relative(
-						rootDir,
-						resolve(rootDir, dirname(relMjsPath), nextSpecifier),
-					).replaceAll('\\', '/');
-
-					if (!emittedMjs.has(targetRel)) {
-						throw new Error(
-							`Unresolved ESM specifier "${specifier}" (rewritten to "${nextSpecifier}") in "${relMjsPath}"`,
-						);
-					}
-
-					return `${prefix}${quote}${nextSpecifier}${quote}`;
-				},
+		if (entryMatchers.some((matcher) => matcher.test(relMjs))) {
+			const rel = relative(dirname(join(rootDir, relMjs)), join(esmDir, relMjs)).replaceAll('\\', '/');
+			const specifier = rel.startsWith('.') ? rel : `./${rel}`;
+			await writeFile(
+				join(rootDir, relMjs),
+				`export * from '${specifier}';\nimport * as __ns from '${specifier}';\nexport default __ns;\n`,
+				'utf8',
 			);
-
-			const isEntry = entryMatchers.some((matcher) => matcher.test(relMjsPath));
-			const output =
-				isEntry ?
-					`${rewritten}${rewritten.endsWith('\n') ? '' : '\n'}import * as __self from './${basename(relMjsPath)}';\nexport default __self;\n`
-				:	rewritten;
-
-			return /** @type {const} */ ([join(rootDir, relMjsPath), output]);
-		}),
-	);
-
-	await Promise.all(
-		outputs.map(async ([destPath, output]) => {
-			await mkdir(dirname(destPath), { recursive: true });
-			await writeFile(destPath, output, 'utf8');
-		}),
-	);
-} finally {
-	await rm(tempDir, { recursive: true, force: true });
-}
+		}
+	}),
+);

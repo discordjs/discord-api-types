@@ -4,9 +4,10 @@
 		"module": "esnext",
 		"moduleResolution": "bundler",
 		"rootDir": ".",
-		"outDir": ".esm-tmp",
+		"outDir": "_esm",
 		"declaration": false,
 		"declarationMap": false,
-		"sourceMap": false
+		"sourceMap": false,
+		"removeComments": true
 	}
 }
