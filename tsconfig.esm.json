@@ -8,6 +8,7 @@
 		"declaration": false,
 		"declarationMap": false,
 		"sourceMap": false,
-		"removeComments": true
+		"removeComments": true,
+		"noEmitOnError": true
 	}
 }
