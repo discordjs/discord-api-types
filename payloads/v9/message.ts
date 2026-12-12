@@ -2039,6 +2039,25 @@ export interface APIThumbnailComponent extends APIBaseComponent<ComponentType.Th
 	 * @defaultValue `false`
 	 */
 	spoiler?: boolean;
+	/**
+	 * The size of the thumbnail
+	 *
+	 * @defaultValue `ThumbnailSize.LargeResponsive`
+	 * @unstable This field is not publicly released and is currently in preview.
+	 */
+	size?: ThumbnailSize;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/components/reference#thumbnail-thumbnail-sizes}
+ * @unstable This enum is not publicly released and is currently in preview.
+ */
+export enum ThumbnailSize {
+	LargeResponsive,
+	Large,
+	MediumResponsive,
+	Medium,
+	Small,
 }
 
 /**
