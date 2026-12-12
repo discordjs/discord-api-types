@@ -1326,7 +1326,11 @@ export enum ComponentType {
 	/**
 	 * @unstable This component is not publicly released and is currently in preview.
 	 */
-	OverflowMenu = 25,
+	Collapsible,
+	/**
+	 * @unstable This component is not publicly released and is currently in preview.
+	 */
+	OverflowMenu,
 	/**
 	 * @unstable This component is not publicly released and is currently in preview.
 	 */
@@ -2143,9 +2147,51 @@ export interface APIContainerComponent extends APIBaseComponent<ComponentType.Co
 	 */
 	spoiler?: boolean;
 	/**
-	 * Child components of the type action row, text display, section, media gallery, separator, or file
+	 * Child components of the type action row, text display, section, media gallery, separator, file, or collapsible
 	 */
 	components: APIComponentInContainer[];
+}
+
+/**
+ * A Collapsible is a top-level layout component that groups child components into items. Each item shows a label and an optional description, and expands to show its components.
+ *
+ * Collapsibles are only available in messages and require the components v2 message flag.
+ *
+ * @see {@link https://docs.discord.com/developers/components/reference}
+ * @unstable This component is not publicly released and is currently in preview.
+ */
+export interface APICollapsibleComponent extends APIBaseComponent<ComponentType.Collapsible> {
+	/**
+	 * The items in the collapsible; 1-10 items
+	 */
+	items: APICollapsibleItem[];
+}
+
+/**
+ * An item in a collapsible.
+ *
+ * @see {@link https://docs.discord.com/developers/components/reference}
+ * @unstable This feature is not publicly released and is currently in preview.
+ */
+export interface APICollapsibleItem {
+	/**
+	 * The label for the item; 1-100 characters
+	 */
+	label: string;
+	/**
+	 * An optional description displayed below the label; max 100 characters
+	 */
+	description?: string;
+	/**
+	 * Whether the item is expanded when the message is first displayed
+	 *
+	 * @defaultValue `false`
+	 */
+	expanded?: boolean;
+	/**
+	 * Child components of the type action row, text display, section, media gallery, separator, or file; 1-40 components
+	 */
+	components: APIComponentInCollapsibleItem[];
 }
 
 /**
@@ -2341,13 +2387,14 @@ export interface APIMessageSnapshot {
 /**
  * All components that can appear in messages.
  *
- * For more specific sets, see {@link APIMessageTopLevelComponent}, {@link APIComponentInMessageActionRow}, {@link APIComponentInContainer}, and {@link APISectionAccessoryComponent}
+ * For more specific sets, see {@link APIMessageTopLevelComponent}, {@link APIComponentInMessageActionRow}, {@link APIComponentInContainer}, {@link APIComponentInCollapsibleItem}, and {@link APISectionAccessoryComponent}
  *
  * @see {@link https://discord.com/developers/docs/components/reference}
  */
 export type APIMessageComponent =
 	| APIActionRowComponent<APIComponentInMessageActionRow>
 	| APIButtonComponent
+	| APICollapsibleComponent
 	| APIContainerComponent
 	| APIFileComponent
 	| APIMediaGalleryComponent
@@ -2364,6 +2411,7 @@ export type APIMessageComponent =
  */
 export type APIMessageTopLevelComponent =
 	| APIActionRowComponent<APIComponentInMessageActionRow>
+	| APICollapsibleComponent
 	| APIContainerComponent
 	| APIFileComponent
 	| APIMediaGalleryComponent
@@ -2416,6 +2464,19 @@ export type APISectionAccessoryComponent = APIButtonComponent | APIOverflowMenuC
  * @see {@link https://discord.com/developers/docs/components/reference#container}
  */
 export type APIComponentInContainer =
+	| APIActionRowComponent<APIComponentInMessageActionRow>
+	| APICollapsibleComponent
+	| APIFileComponent
+	| APIMediaGalleryComponent
+	| APISectionComponent
+	| APISeparatorComponent
+	| APITextDisplayComponent;
+
+/**
+ * @see {@link https://docs.discord.com/developers/components/reference}
+ * @unstable This type is not publicly released and is currently in preview.
+ */
+export type APIComponentInCollapsibleItem =
 	| APIActionRowComponent<APIComponentInMessageActionRow>
 	| APIFileComponent
 	| APIMediaGalleryComponent
