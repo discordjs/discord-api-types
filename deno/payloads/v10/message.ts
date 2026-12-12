@@ -2329,7 +2329,7 @@ export interface APICheckboxComponent extends APIBaseComponent<ComponentType.Che
 /**
  * A Color Picker is an interactive component that lets users pick a color visually or enter a hex code. It is only available in modals and must be placed inside a Label.
  *
- * @see {@link https://docs.discord.com/developers/components/reference}
+ * @see {@link https://docs.discord.com/developers/components/reference#color-picker}
  * @unstable This component is not publicly released and is currently in preview.
  */
 export interface APIColorPickerComponent extends APIBaseComponent<ComponentType.ColorPicker> {
