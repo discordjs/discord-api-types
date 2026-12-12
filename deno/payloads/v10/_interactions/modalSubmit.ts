@@ -10,6 +10,7 @@ import type {
 import type { APIBaseComponent } from '../message.ts';
 
 export interface APIBaseModalSubmitComponent<T extends ComponentType> extends APIBaseComponent<T> {
+	id: number;
 	custom_id: string;
 }
 
@@ -66,12 +67,16 @@ export type ModalSubmitComponent =
 	| APIModalSubmitUserSelectComponent;
 
 export interface ModalSubmitActionRowComponent extends APIBaseComponent<ComponentType.ActionRow> {
+	id: number;
 	components: APIModalSubmitTextInputComponent[];
 }
 
-export interface ModalSubmitTextDisplayComponent extends APIBaseComponent<ComponentType.TextDisplay> {}
+export interface ModalSubmitTextDisplayComponent extends APIBaseComponent<ComponentType.TextDisplay> {
+	id: number;
+}
 
 export interface ModalSubmitLabelComponent extends APIBaseComponent<ComponentType.Label> {
+	id: number;
 	component: ModalSubmitComponent;
 }
 
