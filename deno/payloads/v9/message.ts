@@ -1341,6 +1341,10 @@ export enum ComponentType {
 	 * @unstable This component is not publicly released and is currently in preview.
 	 */
 	MenuActionItem,
+	/**
+	 * @unstable This component is not publicly released and is currently in preview.
+	 */
+	ColorPicker = 28,
 	// EVERYTHING BELOW THIS LINE SHOULD BE OLD NAMES FOR RENAMED ENUM MEMBERS //
 
 	/**
@@ -2370,6 +2374,29 @@ export interface APICheckboxComponent extends APIBaseComponent<ComponentType.Che
 }
 
 /**
+ * A Color Picker is an interactive component that lets users pick a color visually or enter a hex code. It is only available in modals and must be placed inside a Label.
+ *
+ * @see {@link https://docs.discord.com/developers/components/reference#color-picker}
+ * @unstable This component is not publicly released and is currently in preview.
+ */
+export interface APIColorPickerComponent extends APIBaseComponent<ComponentType.ColorPicker> {
+	/**
+	 * Id for the color picker; max 100 characters
+	 */
+	custom_id: string;
+	/**
+	 * Whether a color is required before submitting the modal
+	 *
+	 * @defaultValue `true`
+	 */
+	required?: boolean;
+	/**
+	 * The color selected by default, as a 24-bit RGB integer; min 0, max 16777215 (`0xFFFFFF`)
+	 */
+	default?: number | null;
+}
+
+/**
  * @see {@link https://discord.com/developers/docs/resources/message#message-snapshot-object}
  */
 export interface APIMessageSnapshot {
@@ -2456,6 +2483,7 @@ export type APIComponentInModalActionRow = APITextInputComponent;
 export type APIComponentInLabel =
 	| APICheckboxComponent
 	| APICheckboxGroupComponent
+	| APIColorPickerComponent
 	| APIFileUploadComponent
 	| APIRadioGroupComponent
 	| APISelectMenuComponent
