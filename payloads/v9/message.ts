@@ -1486,7 +1486,7 @@ export enum ButtonStyle {
  *
  * Overflow menus must be placed inside an Action Row or a Section's `accessory` field and require the components v2 message flag.
  *
- * @see {@link https://docs.discord.com/developers/components/reference}
+ * @see {@link https://docs.discord.com/developers/components/reference#overflow-menu}
  * @unstable This component is not publicly released and is currently in preview.
  */
 export interface APIOverflowMenuComponent extends APIBaseComponent<ComponentType.OverflowMenu> {
@@ -1499,7 +1499,7 @@ export interface APIOverflowMenuComponent extends APIBaseComponent<ComponentType
 /**
  * A group of menu action items in an overflow menu.
  *
- * @see {@link https://docs.discord.com/developers/components/reference}
+ * @see {@link https://docs.discord.com/developers/components/reference#overflow-menu-overflow-menu-group-structure}
  * @unstable This feature is not publicly released and is currently in preview.
  */
 export interface APIOverflowMenuGroup {
@@ -1514,7 +1514,7 @@ export interface APIOverflowMenuGroup {
 }
 
 /**
- * @see {@link https://docs.discord.com/developers/components/reference}
+ * @see {@link https://docs.discord.com/developers/components/reference#menu-action-item}
  * @unstable This feature is not publicly released and is currently in preview.
  */
 export interface APIMenuActionItemBase extends APIBaseComponent<ComponentType.MenuActionItem> {
@@ -1539,7 +1539,7 @@ export interface APIMenuActionItemBase extends APIBaseComponent<ComponentType.Me
 }
 
 /**
- * @see {@link https://docs.discord.com/developers/components/reference}
+ * @see {@link https://docs.discord.com/developers/components/reference#menu-action-item}
  * @unstable This feature is not publicly released and is currently in preview.
  */
 export interface APIMenuActionItemComponentBase<Style extends MenuActionItemStyle> extends APIMenuActionItemBase {
@@ -1567,7 +1567,7 @@ export interface APIMenuActionItemComponentWithCustomId extends APIMenuActionIte
 }
 
 /**
- * @see {@link https://docs.discord.com/developers/components/reference}
+ * @see {@link https://docs.discord.com/developers/components/reference#menu-action-item}
  * @unstable This feature is not publicly released and is currently in preview.
  */
 export interface APIMenuActionItemComponentWithURL extends APIMenuActionItemComponentBase<MenuActionItemStyle.Link> {
@@ -1580,13 +1580,13 @@ export interface APIMenuActionItemComponentWithURL extends APIMenuActionItemComp
 /**
  * A Menu Action Item is an item within an Overflow Menu. Clicking an item with a `custom_id` sends an interaction to your app, while a Link item navigates to its URL.
  *
- * @see {@link https://docs.discord.com/developers/components/reference}
+ * @see {@link https://docs.discord.com/developers/components/reference#menu-action-item}
  * @unstable This component is not publicly released and is currently in preview.
  */
 export type APIMenuActionItemComponent = APIMenuActionItemComponentWithCustomId | APIMenuActionItemComponentWithURL;
 
 /**
- * @see {@link https://docs.discord.com/developers/components/reference}
+ * @see {@link https://docs.discord.com/developers/components/reference#menu-action-item-menu-action-item-styles}
  * @unstable This enum is not publicly released and is currently in preview.
  */
 export enum MenuActionItemStyle {
@@ -2195,7 +2195,7 @@ export interface APIContainerComponent extends APIBaseComponent<ComponentType.Co
  *
  * Collapsibles are only available in messages and require the components v2 message flag.
  *
- * @see {@link https://docs.discord.com/developers/components/reference}
+ * @see {@link https://docs.discord.com/developers/components/reference#collapsible}
  * @unstable This component is not publicly released and is currently in preview.
  */
 export interface APICollapsibleComponent extends APIBaseComponent<ComponentType.Collapsible> {
@@ -2208,7 +2208,7 @@ export interface APICollapsibleComponent extends APIBaseComponent<ComponentType.
 /**
  * An item in a collapsible.
  *
- * @see {@link https://docs.discord.com/developers/components/reference}
+ * @see {@link https://docs.discord.com/developers/components/reference#collapsible-collapsible-item-structure}
  * @unstable This feature is not publicly released and is currently in preview.
  */
 export interface APICollapsibleItem {
@@ -2535,7 +2535,7 @@ export type APIComponentInContainer =
 	| APITextDisplayComponent;
 
 /**
- * @see {@link https://docs.discord.com/developers/components/reference}
+ * @see {@link https://docs.discord.com/developers/components/reference#collapsible-collapsible-item-child-components}
  * @unstable This type is not publicly released and is currently in preview.
  */
 export type APIComponentInCollapsibleItem =
