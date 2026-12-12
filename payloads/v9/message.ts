@@ -2035,7 +2035,7 @@ export interface APIThumbnailComponent extends APIBaseComponent<ComponentType.Th
 }
 
 /**
- * @see {@link https://docs.discord.com/developers/components/reference}
+ * @see {@link https://docs.discord.com/developers/components/reference#thumbnail-thumbnail-sizes}
  * @unstable This enum is not publicly released and is currently in preview.
  */
 export enum ThumbnailSize {
