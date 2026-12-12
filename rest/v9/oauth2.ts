@@ -300,3 +300,24 @@ export interface RESTPostOAuth2AccessTokenWithBotAndWebhookIncomingScopeResult {
 export type RESTPostOAuth2AccessTokenWithBotAndGuildsAndWebhookIncomingScopeResult =
 	RESTPostOAuth2AccessTokenWithBotAndGuildsScopeResult &
 		RESTPostOAuth2AccessTokenWithBotAndWebhookIncomingScopeResult;
+
+/**
+ * @remarks
+ * RPC tokens are only available to approved applications and to users on an application's list of testers.
+ * The `client_id` and `client_secret` must be provided in the form body.
+ * @see {@link https://docs.discord.com/developers/topics/rpc#authorize}
+ */
+export interface RESTPostOAuth2RPCTokenURLEncodedData {
+	client_id: Snowflake;
+	client_secret: string;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/topics/rpc#authorize}
+ */
+export interface RESTPostOAuth2RPCTokenResult {
+	/**
+	 * The one-time use token to pass as the `rpc_token` argument of the RPC `AUTHORIZE` command
+	 */
+	rpc_token: string;
+}
