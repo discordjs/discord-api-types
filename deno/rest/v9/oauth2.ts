@@ -199,6 +199,77 @@ export interface RESTPostOAuth2ClientCredentialsURLEncodedData {
 export type RESTPostOAuth2ClientCredentialsResult = Omit<RESTPostOAuth2AccessTokenResult, 'refresh_token'>;
 
 /**
+ * @remarks
+ * This endpoint requires either HTTP Basic authentication using `client_id:client_secret`,
+ * or the `client_id` and `client_secret` must be provided in the form body.
+ *
+ * Applications configured as public clients may instead only provide the `client_id` in the form body.
+ * @see {@link https://docs.discord.com/developers/discord-social-sdk/development-guides/account-linking-on-consoles#step-1-request-a-device-code-from-discord}
+ * @see {@link https://www.rfc-editor.org/rfc/rfc8628#section-3.1}
+ */
+export type RESTPostOAuth2DeviceAuthorizationURLEncodedData = {
+	/**
+	 * The scopes to request, separated by spaces
+	 */
+	scope: string;
+} & (RESTOAuth2TokenOptionalClientCredentials | RESTOAuth2TokenPublicClientCredentials);
+
+/**
+ * @see {@link https://docs.discord.com/developers/discord-social-sdk/development-guides/account-linking-on-consoles#step-1-request-a-device-code-from-discord}
+ * @see {@link https://www.rfc-editor.org/rfc/rfc8628#section-3.2}
+ */
+export interface RESTPostOAuth2DeviceAuthorizationResult {
+	/**
+	 * The device verification code, exchanged for an access token once the user has approved the authorization request
+	 */
+	device_code: string;
+	/**
+	 * The code the user enters at the `verification_uri` to approve the authorization request
+	 */
+	user_code: string;
+	/**
+	 * The URL the user visits to enter the `user_code`
+	 */
+	verification_uri: string;
+	/**
+	 * The `verification_uri` with the `user_code` already included, so the user does not have to enter it (for example, when shown as a QR code)
+	 */
+	verification_uri_complete: string;
+	/**
+	 * The lifetime of the `device_code` and `user_code`, in seconds
+	 */
+	expires_in: number;
+	/**
+	 * The minimum number of seconds to wait between polling requests to the token endpoint
+	 */
+	interval: number;
+}
+
+/**
+ * @remarks
+ * This endpoint requires either HTTP Basic authentication using `client_id:client_secret`,
+ * or the `client_id` and `client_secret` must be provided in the form body.
+ *
+ * Applications configured as public clients may instead only provide the `client_id` in the form body.
+ *
+ * Poll this endpoint every `interval` seconds until the user approves the authorization request or the `device_code` expires.
+ * @see {@link https://docs.discord.com/developers/discord-social-sdk/development-guides/account-linking-on-consoles#step-4-exchange-device-code-for-access-token}
+ * @see {@link https://www.rfc-editor.org/rfc/rfc8628#section-3.4}
+ */
+export type RESTPostOAuth2DeviceCodeURLEncodedData = {
+	grant_type: 'urn:ietf:params:oauth:grant-type:device_code';
+	/**
+	 * The device verification code from the device authorization response
+	 */
+	device_code: string;
+} & (RESTOAuth2TokenOptionalClientCredentials | RESTOAuth2TokenPublicClientCredentials);
+
+/**
+ * @see {@link https://docs.discord.com/developers/discord-social-sdk/development-guides/account-linking-on-consoles#step-5-handle-token-response}
+ */
+export type RESTPostOAuth2DeviceCodeResult = RESTPostOAuth2AccessTokenResult;
+
+/**
  * @see {@link https://discord.com/developers/docs/topics/oauth2#bot-authorization-flow-bot-auth-parameters}
  */
 export interface RESTOAuth2BotAuthorizationQuery {

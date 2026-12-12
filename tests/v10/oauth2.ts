@@ -4,6 +4,8 @@ import type {
 	RESTOAuth2BotAuthorizationQuery,
 	RESTOAuth2AdvancedBotAuthorizationQuery,
 	RESTPostOAuth2AccessTokenURLEncodedData,
+	RESTPostOAuth2DeviceAuthorizationURLEncodedData,
+	RESTPostOAuth2DeviceCodeURLEncodedData,
 	RESTPostOAuth2RefreshTokenURLEncodedData,
 } from '../../v10';
 import { expectAssignable, expectNotAssignable } from '../__utils__/type-assertions';
@@ -134,5 +136,65 @@ expectNotAssignable<RESTOAuth2AdvancedBotAuthorizationQuery['scope']>(invalidBot
 		code_challenge_method: 'plain',
 		response_type: 'code',
 		scope: 'identify',
+	});
+}
+
+{
+	expectAssignable<RESTPostOAuth2DeviceAuthorizationURLEncodedData>({
+		scope: 'sdk.social_layer',
+	});
+
+	expectAssignable<RESTPostOAuth2DeviceAuthorizationURLEncodedData>({
+		client_id: '123456789',
+		client_secret: 'very secret',
+		scope: 'sdk.social_layer',
+	});
+
+	expectAssignable<RESTPostOAuth2DeviceAuthorizationURLEncodedData>({
+		client_id: '123456789',
+		scope: 'sdk.social_layer',
+	});
+
+	// @ts-expect-error - client_id is missing
+	expectNotAssignable<RESTPostOAuth2DeviceAuthorizationURLEncodedData>({
+		client_secret: 'very secret',
+		scope: 'sdk.social_layer',
+	});
+
+	// @ts-expect-error - scope is missing
+	expectNotAssignable<RESTPostOAuth2DeviceAuthorizationURLEncodedData>({
+		client_id: '123456789',
+	});
+}
+
+{
+	expectAssignable<RESTPostOAuth2DeviceCodeURLEncodedData>({
+		device_code: 'device code',
+		grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
+	});
+
+	expectAssignable<RESTPostOAuth2DeviceCodeURLEncodedData>({
+		client_id: '123456789',
+		client_secret: 'very secret',
+		device_code: 'device code',
+		grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
+	});
+
+	expectAssignable<RESTPostOAuth2DeviceCodeURLEncodedData>({
+		client_id: '123456789',
+		device_code: 'device code',
+		grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
+	});
+
+	// @ts-expect-error - client_id is missing
+	expectNotAssignable<RESTPostOAuth2DeviceCodeURLEncodedData>({
+		client_secret: 'very secret',
+		device_code: 'device code',
+		grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
+	});
+
+	// @ts-expect-error - device_code is missing
+	expectNotAssignable<RESTPostOAuth2DeviceCodeURLEncodedData>({
+		grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
 	});
 }
