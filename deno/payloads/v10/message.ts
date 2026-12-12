@@ -1522,13 +1522,7 @@ export interface APIOverflowMenuGroup {
  * @see {@link https://docs.discord.com/developers/components/reference}
  * @unstable This feature is not publicly released and is currently in preview.
  */
-export interface APIMenuActionItemComponentBase<
-	Style extends MenuActionItemStyle,
-> extends APIBaseComponent<ComponentType.MenuActionItem> {
-	/**
-	 * The style of the menu action item
-	 */
-	style: Style;
+export interface APIMenuActionItemBase extends APIBaseComponent<ComponentType.MenuActionItem> {
 	/**
 	 * Whether the menu action item is disabled
 	 *
@@ -1553,9 +1547,24 @@ export interface APIMenuActionItemComponentBase<
  * @see {@link https://docs.discord.com/developers/components/reference}
  * @unstable This feature is not publicly released and is currently in preview.
  */
-export interface APIMenuActionItemComponentWithCustomId extends APIMenuActionItemComponentBase<
-	MenuActionItemStyle.Danger | MenuActionItemStyle.Default
-> {
+export interface APIMenuActionItemComponentBase<Style extends MenuActionItemStyle> extends APIMenuActionItemBase {
+	/**
+	 * The style of the menu action item
+	 */
+	style: Style;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/components/reference}
+ * @unstable This feature is not publicly released and is currently in preview.
+ */
+export interface APIMenuActionItemComponentWithCustomId extends APIMenuActionItemBase {
+	/**
+	 * The style of the menu action item
+	 *
+	 * @defaultValue `MenuActionItemStyle.Default`
+	 */
+	style?: MenuActionItemStyle.Danger | MenuActionItemStyle.Default;
 	/**
 	 * The custom_id to be sent in the interaction when clicked; 1-100 characters
 	 */
