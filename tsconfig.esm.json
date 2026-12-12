@@ -1,0 +1,14 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"rootDir": ".",
+		"outDir": "_esm",
+		"declaration": false,
+		"declarationMap": false,
+		"sourceMap": false,
+		"removeComments": true,
+		"noEmitOnError": true
+	}
+}
