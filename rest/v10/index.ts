@@ -1346,6 +1346,7 @@ export enum ImageFormat {
 	JPEG = 'jpeg',
 	PNG = 'png',
 	WebP = 'webp',
+	AVIF = 'avif',
 	GIF = 'gif',
 	Lottie = 'json',
 }
@@ -1353,11 +1354,11 @@ export enum ImageFormat {
 export const CDNRoutes = {
 	/**
 	 * Route for:
-	 * - GET `/emojis/{emoji.id}.{png|jpeg|webp|gif}`
+	 * - GET `/emojis/{emoji.id}.{png|jpeg|webp|avif|gif}`
 	 *
-	 * As this route supports GIFs, the hash will begin with `a_` if it is available in GIF format
+	 * Append `?animated=true` to request animated WebP or AVIF.
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP, GIF
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF, GIF
 	 */
 	emoji<Format extends EmojiFormat>(emojiId: Snowflake, format: Format) {
 		return `/emojis/${emojiId}.${format}` as const;
@@ -1365,11 +1366,11 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/icons/{guild.id}/{guild.icon}.{png|jpeg|webp|gif}`
+	 * - GET `/icons/{guild.id}/{guild.icon}.{png|jpeg|webp|avif|gif}`
 	 *
-	 * As this route supports GIFs, the hash will begin with `a_` if it is available in GIF format
+	 * Animated images have hashes starting with `a_`. Append `?animated=true` to request animated WebP or AVIF.
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP, GIF
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF, GIF
 	 */
 	guildIcon<Format extends GuildIconFormat>(guildId: Snowflake, guildIcon: string, format: Format) {
 		return `/icons/${guildId}/${guildIcon}.${format}` as const;
@@ -1377,9 +1378,9 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/splashes/{guild.id}/{guild.splash}.{png|jpeg|webp}`
+	 * - GET `/splashes/{guild.id}/{guild.splash}.{png|jpeg|webp|avif}`
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF
 	 */
 	guildSplash<Format extends GuildSplashFormat>(guildId: Snowflake, guildSplash: string, format: Format) {
 		return `/splashes/${guildId}/${guildSplash}.${format}` as const;
@@ -1387,9 +1388,9 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/discovery-splashes/{guild.id}/{guild.discovery_splash}.{png|jpeg|webp}`
+	 * - GET `/discovery-splashes/{guild.id}/{guild.discovery_splash}.{png|jpeg|webp|avif}`
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF
 	 */
 	guildDiscoverySplash<Format extends GuildDiscoverySplashFormat>(
 		guildId: Snowflake,
@@ -1401,11 +1402,11 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/banners/{guild.id}/{guild.banner}.{png|jpeg|webp|gif}`
+	 * - GET `/banners/{guild.id}/{guild.banner}.{png|jpeg|webp|avif|gif}`
 	 *
-	 * As this route supports GIFs, the hash will begin with `a_` if it is available in GIF format
+	 * Animated images have hashes starting with `a_`. Append `?animated=true` to request animated WebP or AVIF.
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP, GIF
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF, GIF
 	 */
 	guildBanner<Format extends GuildBannerFormat>(guildId: Snowflake, guildBanner: string, format: Format) {
 		return `/banners/${guildId}/${guildBanner}.${format}` as const;
@@ -1413,11 +1414,11 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/banners/{user.id}/{user.banner}.{png|jpeg|webp|gif}`
+	 * - GET `/banners/{user.id}/{user.banner}.{png|jpeg|webp|avif|gif}`
 	 *
-	 * As this route supports GIFs, the hash will begin with `a_` if it is available in GIF format
+	 * Animated images have hashes starting with `a_`. Append `?animated=true` to request animated WebP or AVIF.
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP, GIF
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF, GIF
 	 */
 	userBanner<Format extends UserBannerFormat>(userId: Snowflake, userBanner: string, format: Format) {
 		return `/banners/${userId}/${userBanner}.${format}` as const;
@@ -1439,11 +1440,11 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/avatars/{user.id}/{user.avatar}.{png|jpeg|webp|gif}`
+	 * - GET `/avatars/{user.id}/{user.avatar}.{png|jpeg|webp|avif|gif}`
 	 *
-	 * As this route supports GIFs, the hash will begin with `a_` if it is available in GIF format
+	 * Animated images have hashes starting with `a_`. Append `?animated=true` to request animated WebP or AVIF.
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP, GIF
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF, GIF
 	 */
 	userAvatar<Format extends UserAvatarFormat>(userId: Snowflake, userAvatar: string, format: Format) {
 		return `/avatars/${userId}/${userAvatar}.${format}` as const;
@@ -1451,11 +1452,11 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/guilds/{guild.id}/users/{user.id}/avatars/{guild_member.avatar}.{png|jpeg|webp|gif}`
+	 * - GET `/guilds/{guild.id}/users/{user.id}/avatars/{guild_member.avatar}.{png|jpeg|webp|avif|gif}`
 	 *
-	 * As this route supports GIFs, the hash will begin with `a_` if it is available in GIF format
+	 * Animated images have hashes starting with `a_`. Append `?animated=true` to request animated WebP or AVIF.
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP, GIF
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF, GIF
 	 */
 	guildMemberAvatar<Format extends GuildMemberAvatarFormat>(
 		guildId: Snowflake,
@@ -1490,9 +1491,9 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/app-icons/{application.id}/{application.icon}.{png|jpeg|webp}`
+	 * - GET `/app-icons/{application.id}/{application.icon}.{png|jpeg|webp|avif}`
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF
 	 */
 	applicationIcon<Format extends ApplicationIconFormat>(
 		applicationId: Snowflake,
@@ -1504,9 +1505,9 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/app-icons/{application.id}/{application.cover_image}.{png|jpeg|webp}`
+	 * - GET `/app-icons/{application.id}/{application.cover_image}.{png|jpeg|webp|avif}`
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF
 	 */
 	applicationCover<Format extends ApplicationCoverFormat>(
 		applicationId: Snowflake,
@@ -1518,9 +1519,9 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/app-assets/{application.id}/{application.asset_id}.{png|jpeg|webp}`
+	 * - GET `/app-assets/{application.id}/{application.asset_id}.{png|jpeg|webp|avif}`
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF
 	 */
 	applicationAsset<Format extends ApplicationAssetFormat>(
 		applicationId: Snowflake,
@@ -1532,9 +1533,9 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/app-assets/{application.id}/achievements/{achievement.id}/icons/{achievement.icon}.{png|jpeg|webp}`
+	 * - GET `/app-assets/{application.id}/achievements/{achievement.id}/icons/{achievement.icon}.{png|jpeg|webp|avif}`
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF
 	 */
 	achievementIcon<Format extends AchievementIconFormat>(
 		applicationId: Snowflake,
@@ -1547,9 +1548,9 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/app-assets/710982414301790216/store/{sticker_pack.banner.asset_id}.{png|jpeg|webp}`
+	 * - GET `/app-assets/710982414301790216/store/{sticker_pack.banner.asset_id}.{png|jpeg|webp|avif}`
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF
 	 */
 	stickerPackBanner<Format extends StickerPackBannerFormat>(stickerPackBannerAssetId: Snowflake, format: Format) {
 		return `/app-assets/${StickerPackApplicationId}/store/${stickerPackBannerAssetId}.${format}` as const;
@@ -1557,9 +1558,9 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/app-assets/${application.id}/store/${asset.id}.{png|jpeg|webp}}`
+	 * - GET `/app-assets/{application.id}/store/{asset.id}.{png|jpeg|webp|avif}`
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF
 	 */
 	storePageAsset<Format extends StorePageAssetFormat = ImageFormat.PNG>(
 		applicationId: Snowflake,
@@ -1571,9 +1572,9 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/team-icons/{team.id}/{team.icon}.{png|jpeg|webp}`
+	 * - GET `/team-icons/{team.id}/{team.icon}.{png|jpeg|webp|avif}`
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF
 	 */
 	teamIcon<Format extends TeamIconFormat>(teamId: Snowflake, teamIcon: string, format: Format) {
 		return `/team-icons/${teamId}/${teamIcon}.${format}` as const;
@@ -1596,9 +1597,9 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/role-icons/{role.id}/{role.icon}.{png|jpeg|webp}`
+	 * - GET `/role-icons/{role.id}/{role.icon}.{png|jpeg|webp|avif}`
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF
 	 */
 	roleIcon<Format extends RoleIconFormat>(roleId: Snowflake, roleIcon: string, format: Format) {
 		return `/role-icons/${roleId}/${roleIcon}.${format}` as const;
@@ -1606,9 +1607,9 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/guild-events/{guild_scheduled_event.id}/{guild_scheduled_event.image}.{png|jpeg|webp}`
+	 * - GET `/guild-events/{guild_scheduled_event.id}/{guild_scheduled_event.image}.{png|jpeg|webp|avif}`
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF
 	 */
 	guildScheduledEventCover<Format extends GuildScheduledEventCoverFormat>(
 		guildScheduledEventId: Snowflake,
@@ -1620,9 +1621,11 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/guilds/${guild.id}/users/${user.id}/banners/${guild_member.banner}.{png|jpeg|webp|gif}`
+	 * - GET `/guilds/{guild.id}/users/{user.id}/banners/{guild_member.banner}.{png|jpeg|webp|avif|gif}`
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP, GIF
+	 * Animated images have hashes starting with `a_`. Append `?animated=true` to request animated WebP or AVIF.
+	 *
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF, GIF
 	 */
 	guildMemberBanner<Format extends GuildMemberBannerFormat>(
 		guildId: Snowflake,
@@ -1643,9 +1646,9 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/guild-tag-badges/{guild.id}/{badge}.{png|jpeg|webp}`
+	 * - GET `/guild-tag-badges/{guild.id}/{badge}.{png|jpeg|webp|avif}`
 	 *
-	 * This route supports the extensions: PNG, JPEG, WebP
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF
 	 */
 	guildTagBadge<Format extends GuildTagBadgeFormat>(guildId: Snowflake, guildTagBadge: string, format: Format) {
 		return `/guild-tag-badges/${guildId}/${guildTagBadge}.${format}` as const;
