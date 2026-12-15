@@ -1,3 +1,15 @@
+## [0.38.64](https://github.com/discordjs/discord-api-types/compare/0.38.63...0.38.64) (2026-12-15)
+
+
+### Bug Fixes
+
+* null actually doesn't work here ([#1972](https://github.com/discordjs/discord-api-types/issues/1972)) ([9ba4191](https://github.com/discordjs/discord-api-types/commit/9ba41915e1498c2a9cce98587ed522cb519927bc))
+
+
+### Features
+
+* support for AVIF ([#1971](https://github.com/discordjs/discord-api-types/issues/1971)) ([7fd1ca8](https://github.com/discordjs/discord-api-types/commit/7fd1ca83086248662de771795f09cf8a0156ed70))
+
 ## [0.38.63](https://github.com/discordjs/discord-api-types/compare/0.38.62...0.38.63) (2026-12-12)
 
 
