@@ -857,6 +857,14 @@ export const Routes = {
 
 	/**
 	 * Route for:
+	 * - POST `/oauth2/device/authorize`
+	 */
+	oauth2DeviceAuthorization() {
+		return `/oauth2/device/authorize` as const;
+	},
+
+	/**
+	 * Route for:
 	 * - GET  `/applications/{application.id}/commands`
 	 * - PUT  `/applications/{application.id}/commands`
 	 * - POST `/applications/{application.id}/commands`
