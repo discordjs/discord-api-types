@@ -3,27 +3,37 @@ import { dirname, join, relative, resolve } from 'node:path';
 
 const rootDir = resolve(import.meta.dirname, '..');
 const esmDir = join(rootDir, '_esm');
-const SPECIFIER_REGEX = /from (?<quote>["'])(?<specifier>\.{1,2}\/[^"']+)\k<quote>/g;
+const SPECIFIER_REGEX =
+	/^(?<prefix>(?:import\s|export\s+[*{])[^\n\r]*\bfrom )(?<quote>["'])(?<specifier>\.{1,2}(?:\/[^"']*)?)\k<quote>/gm;
+const UNHANDLED_IMPORT_REGEX = /^import\s+["']\.|(?<!\.)\bimport\s*\(/m;
 
-const { exports } = /** @type {{ exports: Record<string, { import: string }> }} */ (
+const { exports } = /** @type {{ exports: Record<string, { import?: string }> }} */ (
 	JSON.parse(await readFile(join(rootDir, 'package.json'), 'utf8'))
 );
-const entryMatchers = Object.values(exports).map(
-	({ import: target }) =>
-		new RegExp(
+const entryMatchers = Object.entries(exports).map(([subpath, entry]) => {
+	const target = entry?.import;
+	if (typeof target !== 'string' || !target.startsWith('./')) {
+		throw new Error(`Invalid ESM exports target for "${subpath}"`);
+	}
+
+	return {
+		subpath,
+		matched: false,
+		matcher: new RegExp(
 			`^${target
 				.slice(2)
-				.replaceAll('.', String.raw`\.`)
+				.replaceAll(/[$()+.?[\\\]^{|}]/g, String.raw`\$&`)
 				.replaceAll('*', '[^/]+')}$`,
 		),
-);
+	};
+});
 
 const jsFiles = (await readdir(esmDir, { recursive: true }))
 	.filter((entry) => entry.endsWith('.js'))
 	.map((entry) => entry.replaceAll('\\', '/'));
 const emittedMjs = new Set(jsFiles.map((file) => `${file.slice(0, -3)}.mjs`));
 
-/** @type {[string, string, string][]} */
+/** @type {[string, string, string, boolean][]} */
 const outputs = [];
 
 for (const relJs of jsFiles) {
@@ -33,10 +43,11 @@ for (const relJs of jsFiles) {
 		SPECIFIER_REGEX,
 		/**
 		 * @param {string} _match
+		 * @param {string} prefix
 		 * @param {string} quote
 		 * @param {string} specifier
 		 */
-		(_match, quote, specifier) => {
+		(_match, prefix, quote, specifier) => {
 			const next = `${specifier}.mjs`;
 			const target = relative(esmDir, resolve(esmDir, dirname(relMjs), next)).replaceAll('\\', '/');
 
@@ -44,18 +55,33 @@ for (const relJs of jsFiles) {
 				throw new Error(`Unresolved ESM specifier "${specifier}" in "_esm/${relMjs}"`);
 			}
 
-			return `from ${quote}${next}${quote}`;
+			return `${prefix}${quote}${next}${quote}`;
 		},
 	);
 
-	outputs.push([relJs, relMjs, rewritten]);
+	if (UNHANDLED_IMPORT_REGEX.test(rewritten)) {
+		throw new Error(`Unhandled relative or dynamic import in "_esm/${relMjs}"`);
+	}
+
+	const matchedEntries = entryMatchers.filter(({ matcher }) => matcher.test(relMjs));
+	for (const entry of matchedEntries) {
+		entry.matched = true;
+	}
+
+	outputs.push([relJs, relMjs, rewritten, matchedEntries.length > 0]);
 }
 
-for (const [relJs, relMjs, rewritten] of outputs) {
+for (const { subpath, matched } of entryMatchers) {
+	if (!matched) {
+		throw new Error(`No ESM entry emitted for exports subpath "${subpath}"`);
+	}
+}
+
+for (const [relJs, relMjs, rewritten, isEntry] of outputs) {
 	await writeFile(join(esmDir, relMjs), rewritten, 'utf8');
 	await unlink(join(esmDir, relJs));
 
-	if (entryMatchers.some((matcher) => matcher.test(relMjs))) {
+	if (isEntry) {
 		const rel = relative(dirname(join(rootDir, relMjs)), join(esmDir, relMjs)).replaceAll('\\', '/');
 		const specifier = rel.startsWith('.') ? rel : `./${rel}`;
 		await writeFile(

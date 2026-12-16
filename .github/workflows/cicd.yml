@@ -30,3 +30,9 @@ jobs:
 
       - name: Run Type Tests
         run: pnpm test:types
+
+      - name: Build Node
+        run: pnpm build:node
+
+      - name: Smoke-test ESM exports
+        run: node --input-type=module -e "for (const s of ['globals', 'v6', 'v8', 'v9', 'v10', 'gateway', 'payloads', 'rest', 'rpc', 'utils', 'voice', 'voice/v4']) await import('discord-api-types/' + s)"
