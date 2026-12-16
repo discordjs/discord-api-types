@@ -612,10 +612,12 @@ export const Routes = {
 	 * - POST `/channels/{channel.id}/threads`
 	 * - POST `/channels/{channel.id}/messages/{message.id}/threads`
 	 */
-	threads(parentId: Snowflake, messageId?: Snowflake) {
+	threads(parentId: Snowflake, messageId?: Snowflake | null) {
 		const parts = ['', 'channels', parentId];
 
-		if (messageId) parts.push('messages', messageId);
+		if (messageId !== undefined && messageId !== null) {
+			parts.push('messages', messageId);
+		}
 
 		parts.push('threads');
 
@@ -665,10 +667,12 @@ export const Routes = {
 	 * - DELETE `/channels/{thread.id}/thread-members/@me`
 	 * - DELETE `/channels/{thread.id}/thread-members/{user.id}`
 	 */
-	threadMembers(threadId: Snowflake, userId?: Snowflake | '@me') {
+	threadMembers(threadId: Snowflake, userId?: Snowflake | '@me' | null) {
 		const parts = ['', 'channels', threadId, 'thread-members'];
 
-		if (userId) parts.push(userId);
+		if (userId !== undefined && userId !== null) {
+			parts.push(userId);
+		}
 
 		return parts.join('/') as
 			`/channels/${Snowflake}/thread-members/${Snowflake | '@me'}` | `/channels/${Snowflake}/thread-members`;
@@ -773,10 +777,12 @@ export const Routes = {
 	 *
 	 * - POST   `/webhooks/{application.id}/{interaction.token}`
 	 */
-	webhook(webhookId: Snowflake, webhookToken?: string) {
+	webhook(webhookId: Snowflake, webhookToken?: string | null) {
 		const parts = ['', 'webhooks', webhookId];
 
-		if (webhookToken) parts.push(webhookToken);
+		if (webhookToken !== undefined && webhookToken !== null) {
+			parts.push(webhookToken);
+		}
 
 		return parts.join('/') as `/webhooks/${Snowflake}/${string}` | `/webhooks/${Snowflake}`;
 	},
