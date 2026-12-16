@@ -1,6 +1,6 @@
 {
 	"name": "discord-api-types",
-	"version": "0.38.62",
+	"version": "0.38.64",
 	"description": "Discord API typings that are kept up to date for use in bot library creation.",
 	"homepage": "https://discord-api-types.dev",
 	"sideEffects": false,
@@ -198,16 +198,16 @@
 			]
 		}
 	},
-	"packageManager": "pnpm@12.26.0",
+	"packageManager": "pnpm@12.29.0",
 	"devEngines": {
 		"runtime": {
 			"name": "node",
-			"version": "26.14.0",
+			"version": "26.15.0",
 			"onFail": "warn"
 		}
 	},
 	"volta": {
-		"node": "26.14.0",
-		"pnpm": "12.26.0"
+		"node": "26.15.0",
+		"pnpm": "12.29.0"
 	}
 }

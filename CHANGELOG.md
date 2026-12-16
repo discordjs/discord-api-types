@@ -1,3 +1,31 @@
+## [0.38.64](https://github.com/discordjs/discord-api-types/compare/0.38.63...0.38.64) (2026-12-15)
+
+
+### Bug Fixes
+
+* null actually doesn't work here ([#1972](https://github.com/discordjs/discord-api-types/issues/1972)) ([9ba4191](https://github.com/discordjs/discord-api-types/commit/9ba41915e1498c2a9cce98587ed522cb519927bc))
+
+
+### Features
+
+* support for AVIF ([#1971](https://github.com/discordjs/discord-api-types/issues/1971)) ([7fd1ca8](https://github.com/discordjs/discord-api-types/commit/7fd1ca83086248662de771795f09cf8a0156ed70))
+
+## [0.38.63](https://github.com/discordjs/discord-api-types/compare/0.38.62...0.38.63) (2026-12-12)
+
+
+### Bug Fixes
+
+* **APIMenuActionItemComponentWithCustomId:** make style optional ([#1968](https://github.com/discordjs/discord-api-types/issues/1968)) ([8039448](https://github.com/discordjs/discord-api-types/commit/803944875b43475c2ddd89367a2308a83ba5dcc0))
+* make modal submit ids required ([#1967](https://github.com/discordjs/discord-api-types/issues/1967)) ([71b59f3](https://github.com/discordjs/discord-api-types/commit/71b59f35382700d964144e20ae8e6d174a669ed8))
+
+
+### Features
+
+* add collapsible component ([#1955](https://github.com/discordjs/discord-api-types/issues/1955)) ([bdd245b](https://github.com/discordjs/discord-api-types/commit/bdd245bd4fc41f0a97331a9623512ff7b6d5c673))
+* add size field on thumbnail component ([#1958](https://github.com/discordjs/discord-api-types/issues/1958)) ([c144d31](https://github.com/discordjs/discord-api-types/commit/c144d3130d94c689bec5b1ceb8cf5321afdb03ca))
+* color picker modal component ([#1957](https://github.com/discordjs/discord-api-types/issues/1957)) ([1be4324](https://github.com/discordjs/discord-api-types/commit/1be43243a00c882b454810abc928b41cd21ed1dd))
+* **message:** add `actor` field ([#1942](https://github.com/discordjs/discord-api-types/issues/1942)) ([8ea4170](https://github.com/discordjs/discord-api-types/commit/8ea4170aa37d2822edee7f49eb966ac06de5ec0e))
+
 ## [0.38.62](https://github.com/discordjs/discord-api-types/compare/0.38.61...0.38.62) (2026-11-30)
 
 
