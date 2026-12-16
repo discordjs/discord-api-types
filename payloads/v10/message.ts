@@ -262,6 +262,12 @@ export interface APIBaseMessageNoChannel {
 	 * The custom client-side theme shared via the message
 	 */
 	shared_client_theme?: APIMessageSharedClientTheme;
+	/**
+	 * The user who triggered this message if not the `author`, e.g. the user who added the bot for a bot join message
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/user#user-object}
+	 */
+	actor?: APIUser;
 }
 
 /**
@@ -1331,11 +1337,19 @@ export enum ComponentType {
 	/**
 	 * @unstable This component is not publicly released and is currently in preview.
 	 */
-	OverflowMenu = 25,
+	Collapsible,
+	/**
+	 * @unstable This component is not publicly released and is currently in preview.
+	 */
+	OverflowMenu,
 	/**
 	 * @unstable This component is not publicly released and is currently in preview.
 	 */
 	MenuActionItem,
+	/**
+	 * @unstable This component is not publicly released and is currently in preview.
+	 */
+	ColorPicker = 28,
 	// EVERYTHING BELOW THIS LINE SHOULD BE OLD NAMES FOR RENAMED ENUM MEMBERS //
 
 	/**
@@ -1508,13 +1522,7 @@ export interface APIOverflowMenuGroup {
  * @see {@link https://docs.discord.com/developers/components/reference}
  * @unstable This feature is not publicly released and is currently in preview.
  */
-export interface APIMenuActionItemComponentBase<
-	Style extends MenuActionItemStyle,
-> extends APIBaseComponent<ComponentType.MenuActionItem> {
-	/**
-	 * The style of the menu action item
-	 */
-	style: Style;
+export interface APIMenuActionItemBase extends APIBaseComponent<ComponentType.MenuActionItem> {
 	/**
 	 * Whether the menu action item is disabled
 	 *
@@ -1539,9 +1547,24 @@ export interface APIMenuActionItemComponentBase<
  * @see {@link https://docs.discord.com/developers/components/reference}
  * @unstable This feature is not publicly released and is currently in preview.
  */
-export interface APIMenuActionItemComponentWithCustomId extends APIMenuActionItemComponentBase<
-	MenuActionItemStyle.Danger | MenuActionItemStyle.Default
-> {
+export interface APIMenuActionItemComponentBase<Style extends MenuActionItemStyle> extends APIMenuActionItemBase {
+	/**
+	 * The style of the menu action item
+	 */
+	style: Style;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/components/reference}
+ * @unstable This feature is not publicly released and is currently in preview.
+ */
+export interface APIMenuActionItemComponentWithCustomId extends APIMenuActionItemBase {
+	/**
+	 * The style of the menu action item
+	 *
+	 * @defaultValue `MenuActionItemStyle.Default`
+	 */
+	style?: MenuActionItemStyle.Danger | MenuActionItemStyle.Default;
 	/**
 	 * The custom_id to be sent in the interaction when clicked; 1-100 characters
 	 */
@@ -2030,6 +2053,25 @@ export interface APIThumbnailComponent extends APIBaseComponent<ComponentType.Th
 	 * @defaultValue `false`
 	 */
 	spoiler?: boolean;
+	/**
+	 * The size of the thumbnail
+	 *
+	 * @defaultValue `ThumbnailSize.LargeResponsive`
+	 * @unstable This field is not publicly released and is currently in preview.
+	 */
+	size?: ThumbnailSize;
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/components/reference#thumbnail-thumbnail-sizes}
+ * @unstable This enum is not publicly released and is currently in preview.
+ */
+export enum ThumbnailSize {
+	LargeResponsive,
+	Large,
+	MediumResponsive,
+	Medium,
+	Small,
 }
 
 /**
@@ -2148,9 +2190,51 @@ export interface APIContainerComponent extends APIBaseComponent<ComponentType.Co
 	 */
 	spoiler?: boolean;
 	/**
-	 * Child components of the type action row, text display, section, media gallery, separator, or file
+	 * Child components of the type action row, text display, section, media gallery, separator, file, or collapsible
 	 */
 	components: APIComponentInContainer[];
+}
+
+/**
+ * A Collapsible is a top-level layout component that groups child components into items. Each item shows a label and an optional description, and expands to show its components.
+ *
+ * Collapsibles are only available in messages and require the components v2 message flag.
+ *
+ * @see {@link https://docs.discord.com/developers/components/reference}
+ * @unstable This component is not publicly released and is currently in preview.
+ */
+export interface APICollapsibleComponent extends APIBaseComponent<ComponentType.Collapsible> {
+	/**
+	 * The items in the collapsible; 1-10 items
+	 */
+	items: APICollapsibleItem[];
+}
+
+/**
+ * An item in a collapsible.
+ *
+ * @see {@link https://docs.discord.com/developers/components/reference}
+ * @unstable This feature is not publicly released and is currently in preview.
+ */
+export interface APICollapsibleItem {
+	/**
+	 * The label for the item; 1-100 characters
+	 */
+	label: string;
+	/**
+	 * An optional description displayed below the label; max 100 characters
+	 */
+	description?: string;
+	/**
+	 * Whether the item is expanded when the message is first displayed
+	 *
+	 * @defaultValue `false`
+	 */
+	expanded?: boolean;
+	/**
+	 * Child components of the type action row, text display, section, media gallery, separator, or file; 1-40 components
+	 */
+	components: APIComponentInCollapsibleItem[];
 }
 
 /**
@@ -2323,6 +2407,29 @@ export interface APICheckboxComponent extends APIBaseComponent<ComponentType.Che
 }
 
 /**
+ * A Color Picker is an interactive component that lets users pick a color visually or enter a hex code. It is only available in modals and must be placed inside a Label.
+ *
+ * @see {@link https://docs.discord.com/developers/components/reference#color-picker}
+ * @unstable This component is not publicly released and is currently in preview.
+ */
+export interface APIColorPickerComponent extends APIBaseComponent<ComponentType.ColorPicker> {
+	/**
+	 * Id for the color picker; max 100 characters
+	 */
+	custom_id: string;
+	/**
+	 * Whether a color is required before submitting the modal
+	 *
+	 * @defaultValue `true`
+	 */
+	required?: boolean;
+	/**
+	 * The color selected by default, as a 24-bit RGB integer; min 0, max 16777215 (`0xFFFFFF`)
+	 */
+	default?: number;
+}
+
+/**
  * @see {@link https://discord.com/developers/docs/resources/message#message-snapshot-object}
  */
 export interface APIMessageSnapshot {
@@ -2346,13 +2453,14 @@ export interface APIMessageSnapshot {
 /**
  * All components that can appear in messages.
  *
- * For more specific sets, see {@link APIMessageTopLevelComponent}, {@link APIComponentInMessageActionRow}, {@link APIComponentInContainer}, and {@link APISectionAccessoryComponent}
+ * For more specific sets, see {@link APIMessageTopLevelComponent}, {@link APIComponentInMessageActionRow}, {@link APIComponentInContainer}, {@link APIComponentInCollapsibleItem}, and {@link APISectionAccessoryComponent}
  *
  * @see {@link https://discord.com/developers/docs/components/reference}
  */
 export type APIMessageComponent =
 	| APIActionRowComponent<APIComponentInMessageActionRow>
 	| APIButtonComponent
+	| APICollapsibleComponent
 	| APIContainerComponent
 	| APIFileComponent
 	| APIMediaGalleryComponent
@@ -2369,6 +2477,7 @@ export type APIMessageComponent =
  */
 export type APIMessageTopLevelComponent =
 	| APIActionRowComponent<APIComponentInMessageActionRow>
+	| APICollapsibleComponent
 	| APIContainerComponent
 	| APIFileComponent
 	| APIMediaGalleryComponent
@@ -2407,6 +2516,7 @@ export type APIComponentInModalActionRow = APITextInputComponent;
 export type APIComponentInLabel =
 	| APICheckboxComponent
 	| APICheckboxGroupComponent
+	| APIColorPickerComponent
 	| APIFileUploadComponent
 	| APIRadioGroupComponent
 	| APISelectMenuComponent
@@ -2421,6 +2531,19 @@ export type APISectionAccessoryComponent = APIButtonComponent | APIOverflowMenuC
  * @see {@link https://discord.com/developers/docs/components/reference#container}
  */
 export type APIComponentInContainer =
+	| APIActionRowComponent<APIComponentInMessageActionRow>
+	| APICollapsibleComponent
+	| APIFileComponent
+	| APIMediaGalleryComponent
+	| APISectionComponent
+	| APISeparatorComponent
+	| APITextDisplayComponent;
+
+/**
+ * @see {@link https://docs.discord.com/developers/components/reference}
+ * @unstable This type is not publicly released and is currently in preview.
+ */
+export type APIComponentInCollapsibleItem =
 	| APIActionRowComponent<APIComponentInMessageActionRow>
 	| APIFileComponent
 	| APIMediaGalleryComponent
