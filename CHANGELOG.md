@@ -1,3 +1,10 @@
+## [0.38.65](https://github.com/discordjs/discord-api-types/compare/0.38.64...0.38.65) (2026-12-17)
+
+
+### Features
+
+* **OAuth2:** add device authorization grant ([#1952](https://github.com/discordjs/discord-api-types/issues/1952)) ([9941bde](https://github.com/discordjs/discord-api-types/commit/9941bde278e3738adede770f771ef7cb3ea5fdfa))
+
 ## [0.38.64](https://github.com/discordjs/discord-api-types/compare/0.38.63...0.38.64) (2026-12-15)
 
 
