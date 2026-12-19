@@ -39,4 +39,5 @@ v8.ts
 
 djs/*
 _generated_
+_esm
 pnpm-lock.yaml
