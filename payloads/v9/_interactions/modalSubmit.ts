@@ -57,9 +57,6 @@ export interface APIModalSubmitCheckboxComponent extends APIBaseModalSubmitCompo
 	value: boolean;
 }
 
-/**
- * @unstable This component is not publicly released and is currently in preview.
- */
 export interface APIModalSubmitColorPickerComponent extends APIBaseModalSubmitComponent<ComponentType.ColorPicker> {
 	value: number | null;
 }
