@@ -1,7 +1,6 @@
 import type { Snowflake } from '../../globals.ts';
 import type {
 	APIApplicationCommand,
-	APIApplicationCommandOption,
 	APIApplicationCommandPermission,
 	APIGuildApplicationCommandPermissions,
 	APIInteractionResponse,
@@ -11,6 +10,9 @@ import type {
 	InteractionResponseType,
 	APIMessage,
 	InteractionType,
+	APIApplicationCommandBasicOption,
+	APIApplicationCommandSubcommandGroupOption,
+	APIApplicationCommandSubcommandOption,
 } from '../../payloads/v10/mod.ts';
 import type {
 	_AddUndefinedToPossiblyUndefinedPropertiesOfInterface,
@@ -82,7 +84,10 @@ export interface RESTPostAPIBaseApplicationCommandsJSONBody
 export interface RESTPostAPIChatInputApplicationCommandsJSONBody extends RESTPostAPIBaseApplicationCommandsJSONBody {
 	type?: ApplicationCommandType.ChatInput | undefined;
 	description: string;
-	options?: APIApplicationCommandOption[] | undefined;
+	options?:
+		| (APIApplicationCommandSubcommandGroupOption | APIApplicationCommandSubcommandOption)[]
+		| APIApplicationCommandBasicOption[]
+		| undefined;
 }
 
 /**
