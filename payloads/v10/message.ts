@@ -1492,7 +1492,6 @@ export enum ButtonStyle {
  * Overflow menus must be placed inside an Action Row or a Section's `accessory` field and require the components v2 message flag.
  *
  * @see {@link https://docs.discord.com/developers/components/reference}
- * @unstable This component is not publicly released and is currently in preview.
  */
 export interface APIOverflowMenuComponent extends APIBaseComponent<ComponentType.OverflowMenu> {
 	/**
@@ -1586,7 +1585,6 @@ export interface APIMenuActionItemComponentWithURL extends APIMenuActionItemComp
  * A Menu Action Item is an item within an Overflow Menu. Clicking an item with a `custom_id` sends an interaction to your app, while a Link item navigates to its URL.
  *
  * @see {@link https://docs.discord.com/developers/components/reference}
- * @unstable This component is not publicly released and is currently in preview.
  */
 export type APIMenuActionItemComponent = APIMenuActionItemComponentWithCustomId | APIMenuActionItemComponentWithURL;
 
@@ -2201,7 +2199,6 @@ export interface APIContainerComponent extends APIBaseComponent<ComponentType.Co
  * Collapsibles are only available in messages and require the components v2 message flag.
  *
  * @see {@link https://docs.discord.com/developers/components/reference}
- * @unstable This component is not publicly released and is currently in preview.
  */
 export interface APICollapsibleComponent extends APIBaseComponent<ComponentType.Collapsible> {
 	/**
@@ -2410,7 +2407,6 @@ export interface APICheckboxComponent extends APIBaseComponent<ComponentType.Che
  * A Color Picker is an interactive component that lets users pick a color visually or enter a hex code. It is only available in modals and must be placed inside a Label.
  *
  * @see {@link https://docs.discord.com/developers/components/reference#color-picker}
- * @unstable This component is not publicly released and is currently in preview.
  */
 export interface APIColorPickerComponent extends APIBaseComponent<ComponentType.ColorPicker> {
 	/**
