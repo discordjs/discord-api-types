@@ -1330,19 +1330,19 @@ export enum ComponentType {
 	 */
 	Checkbox,
 	/**
-	 * @unstable This component is not publicly released and is currently in preview.
+	 * Collapsible component that can expand or collapse its content
 	 */
 	Collapsible,
 	/**
-	 * @unstable This component is not publicly released and is currently in preview.
+	 * Overflow menu component for additional actions
 	 */
 	OverflowMenu,
 	/**
-	 * @unstable This component is not publicly released and is currently in preview.
+	 * Menu action item component for use within overflow menus
 	 */
 	MenuActionItem,
 	/**
-	 * @unstable This component is not publicly released and is currently in preview.
+	 * Color picker component for selecting a color value
 	 */
 	ColorPicker = 28,
 	// EVERYTHING BELOW THIS LINE SHOULD BE OLD NAMES FOR RENAMED ENUM MEMBERS //
