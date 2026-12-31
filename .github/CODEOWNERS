@@ -9,3 +9,8 @@ rpc/ @discordjs/discord-api-types
 tests/ @discordjs/discord-api-types
 utils/ @discordjs/discord-api-types
 voice/ @discordjs/discord-api-types
+
+/AGENTS.md @discordjs/core
+/CLAUDE.md @discordjs/core
+/.github/CONTRIBUTING.md @discordjs/core
+/.github/PULL_REQUEST_TEMPLATE.md @discordjs/core

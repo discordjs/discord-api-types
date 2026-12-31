@@ -3,6 +3,7 @@
 - [Code of Conduct](https://github.com/discordjs/discord-api-types/blob/main/.github/CODE_OF_CONDUCT.md)
 - [Pull Request Guidelines](#pull-request-guidelines)
 - [Development Setup](#development-setup)
+- [AI-assisted contributions](#ai-assisted-contributions)
 
 ## Pull Request Guidelines
 
@@ -45,3 +46,14 @@ A high level overview of tools used:
 - [TypeScript](https://www.typescriptlang.org/) as the development language
 - [ESLint](https://eslint.org/) for code-style
 - [Prettier](https://prettier.io/) for code formatting
+
+## AI-assisted contributions
+
+You may use AI tools, but you are responsible for every change you submit: you must understand it, test it, and be able to explain it during review. Pull requests with unreviewed AI output may be closed without review.
+
+- Credit the AI with a `Co-authored-by` trailer in your commits (optional only for extremely trivial changes), and always fill in the AI disclosure section of the pull request template.
+- Do not let agents add `Signed-off-by` trailers. Only humans can sign off.
+- Reply to reviews yourself. Do not post AI-generated text you have not read and edited.
+- Do not use AI to solve issues labeled `good first issue`.
+
+Rules for the agents themselves live in [AGENTS.md](../AGENTS.md).
