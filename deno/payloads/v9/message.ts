@@ -750,8 +750,59 @@ export type APIComponentEmbedButton = APIButtonComponentWithURL &
  * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
  */
 export interface APIComponentEmbedSection extends APISectionComponent {
-	accessory: APIComponentEmbedButton | APIThumbnailComponent;
+	accessory: APIComponentEmbedButton | APIComponentEmbedOverflowMenu | APIThumbnailComponent;
 }
+
+/**
+ * A menu action item must use the link style (`style` of `3`) and may contain `id`, `type`, `url`, `style`, `label`,
+ * `description`, `emoji`, and `disabled`. Any other key invalidates the entire payload.
+ *
+ * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
+ */
+export type APIComponentEmbedMenuActionItem = APIMenuActionItemComponentWithURL;
+
+/**
+ * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
+ */
+export interface APIComponentEmbedOverflowMenuGroup extends APIOverflowMenuGroup {
+	components: APIComponentEmbedMenuActionItem[];
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
+ */
+export interface APIComponentEmbedOverflowMenu extends APIOverflowMenuComponent {
+	groups: APIComponentEmbedOverflowMenuGroup[];
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
+ */
+export type APIComponentInEmbedActionRow = APIComponentEmbedButton | APIComponentEmbedOverflowMenu;
+
+/**
+ * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
+ */
+export interface APIComponentEmbedCollapsibleItem extends APICollapsibleItem {
+	components: APIComponentInEmbedCollapsibleItem[];
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
+ */
+export interface APIComponentEmbedCollapsible extends APICollapsibleComponent {
+	items: APIComponentEmbedCollapsibleItem[];
+}
+
+/**
+ * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
+ */
+export type APIComponentInEmbedCollapsibleItem =
+	| APIActionRowComponent<APIComponentInEmbedActionRow>
+	| APIComponentEmbedSection
+	| APIMediaGalleryComponent
+	| APISeparatorComponent
+	| APITextDisplayComponent;
 
 /**
  * The container component must be the only top-level component in a component embed.
@@ -767,7 +818,8 @@ export interface APIComponentEmbedContainer extends APIContainerComponent {
  * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
  */
 export type APIComponentInEmbedContainer =
-	| APIActionRowComponent<APIComponentEmbedButton>
+	| APIActionRowComponent<APIComponentInEmbedActionRow>
+	| APIComponentEmbedCollapsible
 	| APIComponentEmbedSection
 	| APIMediaGalleryComponent
 	| APISeparatorComponent
@@ -777,7 +829,12 @@ export type APIComponentInEmbedContainer =
  * @see {@link https://docs.discord.com/developers/link-previews/component-embeds#compatible-components}
  */
 export type APIComponentInEmbed =
-	APIComponentEmbedButton | APIComponentEmbedContainer | APIComponentInEmbedContainer | APIThumbnailComponent;
+	| APIComponentEmbedButton
+	| APIComponentEmbedContainer
+	| APIComponentEmbedMenuActionItem
+	| APIComponentEmbedOverflowMenu
+	| APIComponentInEmbedContainer
+	| APIThumbnailComponent;
 
 /**
  * @see {@link https://docs.discord.com/developers/resources/message#embed-object-embed-flags}
