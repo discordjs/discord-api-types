@@ -251,6 +251,7 @@ export default config([
 			'djs/**/*',
 
 			'_generated_/**/*',
+			'_esm/**/*',
 		],
 	},
 	commonRuleset,
