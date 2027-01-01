@@ -1497,12 +1497,15 @@ export const CDNRoutes = {
 
 	/**
 	 * Route for:
-	 * - GET `/avatar-decoration-presets/{avatar_decoration_data_asset}.png`
+	 * - GET `/avatar-decoration-presets/{avatar_decoration_data_asset}.{png|jpeg|webp|avif}`
 	 *
-	 * This route supports the extension: PNG
+	 * This route supports the extensions: PNG, JPEG, WebP, AVIF
 	 */
-	avatarDecoration(avatarDecorationDataAsset: string) {
-		return `/avatar-decoration-presets/${avatarDecorationDataAsset}.png` as const;
+	avatarDecoration<Format extends AvatarDecorationFormat = ImageFormat.PNG>(
+		avatarDecorationDataAsset: string,
+		format: Format = ImageFormat.PNG as Format,
+	) {
+		return `/avatar-decoration-presets/${avatarDecorationDataAsset}.${format}` as const;
 	},
 
 	/**
@@ -1704,6 +1707,7 @@ export type UserBannerFormat = Exclude<ImageFormat, ImageFormat.Lottie>;
 export type DefaultUserAvatarFormat = Extract<ImageFormat, ImageFormat.PNG>;
 export type UserAvatarFormat = Exclude<ImageFormat, ImageFormat.Lottie>;
 export type GuildMemberAvatarFormat = Exclude<ImageFormat, ImageFormat.Lottie>;
+export type AvatarDecorationFormat = Exclude<ImageFormat, ImageFormat.GIF | ImageFormat.Lottie>;
 export type ApplicationIconFormat = Exclude<ImageFormat, ImageFormat.GIF | ImageFormat.Lottie>;
 export type ApplicationCoverFormat = Exclude<ImageFormat, ImageFormat.GIF | ImageFormat.Lottie>;
 export type ApplicationAssetFormat = Exclude<ImageFormat, ImageFormat.GIF | ImageFormat.Lottie>;
