@@ -7,6 +7,7 @@ import type {
 	ApplicationIntegrationType,
 	OAuth2Scopes,
 } from '../../payloads/v10/mod.ts';
+import type { ExternalAuthType } from './partnerSdk.ts';
 
 /**
  * @see {@link https://discord.com/developers/docs/topics/oauth2#get-current-bot-application-information}
@@ -116,6 +117,23 @@ export type RESTPostOAuth2AccessTokenURLEncodedData = {
 	 * @see {@link https://datatracker.ietf.org/doc/html/rfc7636#section-4.5}
 	 */
 	code_verifier?: string;
+	/**
+	 * The type of external identity provider of the provisional account to merge into the user's Discord account
+	 *
+	 * @remarks Must be provided together with `external_auth_token`
+	 * @see {@link https://docs.discord.com/developers/discord-social-sdk/development-guides/provisional-accounts/merging-accounts#merging-provisional-accounts-for-servers}
+	 */
+	external_auth_type?: ExternalAuthType;
+	/**
+	 * The external identity token of the provisional account to merge into the user's Discord account
+	 *
+	 * @remarks
+	 * Must be provided together with `external_auth_type`.
+	 *
+	 * For {@link ExternalAuthType.DiscordBotIssuedAccessToken}, this is the `access_token` returned by the bot token endpoint, not the `external_user_id`.
+	 * @see {@link https://docs.discord.com/developers/discord-social-sdk/development-guides/provisional-accounts/merging-accounts#merging-provisional-accounts-for-servers}
+	 */
+	external_auth_token?: string;
 } & (RESTOAuth2TokenOptionalClientCredentials | (RESTOAuth2TokenPublicClientCredentials & { code_verifier: string }));
 
 export type RESTOAuth2TokenOptionalClientCredentials =
