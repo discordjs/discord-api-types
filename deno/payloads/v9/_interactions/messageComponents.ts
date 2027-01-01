@@ -41,9 +41,6 @@ export type APIMessageComponentSelectMenuInteraction = APIBaseInteraction<
 		>
 	>;
 
-/**
- * @unstable This feature is not publicly released and is currently in preview.
- */
 export type APIMessageComponentMenuActionItemInteraction = APIBaseInteraction<
 	InteractionType.MessageComponent,
 	APIMessageMenuActionItemInteractionData
@@ -71,9 +68,6 @@ export interface APIMessageComponentBaseInteractionData<CType extends ComponentT
 
 export type APIMessageButtonInteractionData = APIMessageComponentBaseInteractionData<ComponentType.Button>;
 
-/**
- * @unstable This feature is not publicly released and is currently in preview.
- */
 export type APIMessageMenuActionItemInteractionData =
 	APIMessageComponentBaseInteractionData<ComponentType.MenuActionItem>;
 

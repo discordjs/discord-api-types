@@ -14,6 +14,7 @@ import type {
 	APIMessageComponentDMInteraction,
 	APIMessageComponentGuildInteraction,
 	APIMessageComponentInteraction,
+	APIMessageComponentMenuActionItemInteraction,
 	APIMessageComponentSelectMenuInteraction,
 	APIModalSubmitInteraction,
 } from '../payloads/v10/mod.ts';
@@ -169,6 +170,18 @@ export function isMessageComponentSelectMenuInteraction(
 		ComponentType.MentionableSelect,
 		ComponentType.ChannelSelect,
 	].includes(interaction.data.component_type);
+}
+
+/**
+ * A type guard check for menu action item message component interactions
+ *
+ * @param interaction - The message component interaction to check against
+ * @returns A boolean that indicates if the message component is a menu action item
+ */
+export function isMessageComponentMenuActionItemInteraction(
+	interaction: APIMessageComponentInteraction,
+): interaction is APIMessageComponentMenuActionItemInteraction {
+	return interaction.data.component_type === ComponentType.MenuActionItem;
 }
 
 // Application Commands
